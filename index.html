@@ -112,6 +112,8 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 .next-dot{transform-box:fill-box;transform-origin:center;animation:beat .9s ease-in-out infinite}
 @keyframes beat{50%{transform:scale(1.35)}}
 @media (prefers-reduced-motion:reduce){.next-dot{animation:none}}
+#desc{position:fixed;left:18px;right:18px;z-index:4;max-width:460px;margin:auto;text-align:center;background:var(--chip);border:5px solid var(--sun);border-radius:30px;padding:10px 14px;pointer-events:none}
+#desc b{display:block;font-weight:400;font-size:30px}#desc span{font-size:19px}
 </style>
 </head>
 <body>
@@ -130,6 +132,7 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 <svg width="0" height="0" style="position:absolute;flex:none" aria-hidden="true"><linearGradient id="rbi" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="56"><stop offset="0" stop-color="#ee7b72"/><stop offset=".35" stop-color="#f2d34f"/><stop offset=".65" stop-color="#7fbf6e"/><stop offset="1" stop-color="#7a8be0"/></linearGradient></svg>
 <div id="cheer" aria-hidden="true"></div>
 <input id="file" type="file" accept="image/*" hidden>
+<div id="desc" hidden></div>
 <div id="dock">
 <div id="pop" hidden><div id="tools"></div><div id="colors"></div><div id="sizes"></div><div id="shapes"></div><div id="pics"></div><div id="photos"></div></div>
 <footer>
@@ -251,13 +254,13 @@ function stars(x,y){
 
 function build(){
  const r=S.getBoundingClientRect();W=r.width;H=r.height;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
- clearTimeout(nextTimer);S.innerHTML='';lanes=[];links=[];active=null;scene();
+ clearTimeout(nextTimer);document.getElementById('desc').hidden=true;S.innerHTML='';lanes=[];links=[];active=null;scene();
  const lh=H*.94/3,size=Math.max(40,Math.min(lh*.72,W*.17,110)),y0=i=>H*.03+lh*(i+.5);
  if(mode==='draw'){
   msg.textContent='마음껏 그려 보아요';
   el('rect',{x:10,y:6,width:W-20,height:H-12,rx:30,fill:'#fffdf8',stroke:'#fff','stroke-width':6,'pointer-events':'none'});
  }else if(mode==='dots'){
-  msg.textContent='반짝이는 점을 차례로 이어요';
+  msg.textContent='점선을 따라 점을 이어요';
   dotBoard();
  }else if(mode==='color'&&photo){
   msg.textContent='사진 그림을 색칠해요';
@@ -420,39 +423,55 @@ const DOTS=[
  ['동그라미',around(10)],
  ['로켓',[[0,-1],[.4,-.55],[.4,.3],[.8,.75],[.8,1],[.25,.75],[-.25,.75],[-.8,1],[-.8,.75],[-.4,.3],[-.4,-.55]]]
 ];
+const ABOUT={
+ '세모':'뾰족한 곳이 세 개 있어요','네모':'곧은 선 네 개로 만들어요','마름모':'네모를 살짝 돌린 모양이에요','오각형':'뾰족한 곳이 다섯 개 있어요',
+ '집':'지붕이 있고, 우리가 사는 곳이에요','육각형':'뾰족한 곳이 여섯 개, 벌집 모양이에요','별':'밤하늘에서 반짝반짝 빛나요','물고기':'꼬리를 흔들며 물속을 헤엄쳐요',
+ '나무':'초록 잎이 자라고 그늘을 만들어요','하트':'사랑하는 마음을 나타내요','동그라미':'뾰족한 곳 없이 둥글둥글해요','로켓':'슝 하고 우주로 날아가요'
+};
 function dotBoard(){
  el('rect',{x:10,y:6,width:W-20,height:H-12,rx:30,fill:'#fffdf8','pointer-events':'none'});
  const [name,raw]=DOTS[dotPic],R=Math.min((W-90)/2,(H-90)/2);
  const pts=raw.map(([a,b])=>[W/2+a*R,H/2+b*R]);
+ const guide=stroke(line(pts)+'Z','#c3ced9',7,{'stroke-dasharray':'2 14','pointer-events':'none'});
  const art=el('g',{'pointer-events':'none'}),lineG=el('g',{'pointer-events':'none'}),marks=el('g',{'pointer-events':'none'});
- dot={name,pts,at:0,art,lineG,band:stroke('','#b9c4d0',6,{'stroke-dasharray':'1 12','pointer-events':'none'}),done:false,
-  marks:pts.map(([x,y],i)=>{const g=el('g',{},marks),c=el('circle',{cx:x,cy:y,r:17,fill:'#fff',stroke:'#8a9aab','stroke-width':4},g);
-   const t=el('text',{x,y:y+6,'text-anchor':'middle','font-size':18,fill:'#4d5b6a'},g);t.textContent=i+1;return c})};
- nextDot();
+ dot={name,pts,guide,art,lineG,edges:new Set(),last:null,done:false,
+  band:stroke('','#b9c4d0',6,{'stroke-dasharray':'1 12','pointer-events':'none'}),
+  marks:pts.map(([x,y])=>el('circle',{cx:x,cy:y,r:15,fill:'#fff',stroke:'#8a9aab','stroke-width':4},marks))};
 }
-function nextDot(){
- dot.marks.forEach(c=>c.classList.remove('next-dot'));
- const i=dot.at%dot.pts.length,c=dot.marks[i];
- if(!dot.done){c.classList.add('next-dot');c.setAttribute('fill','#ffe066');c.setAttribute('stroke','#ff8a65')}
+const inkColor=()=>ink==='흰색'?INKS['파랑']:INKS[ink];
+function pickDot(i){
+ dot.marks.forEach((c,k)=>{c.classList.toggle('next-dot',k===i);c.setAttribute('fill',k===i?'#ffe066':'#fff')});
+ dot.last=i;
 }
+// 순서 상관없이, 점선으로 이어진 이웃 점끼리 연결하면 선이 생겨요
 function dotTouch(x,y){
  if(!dot||dot.done)return;
- const n=dot.pts.length,i=dot.at%n,[px,py]=dot.pts[i];
- if(Math.hypot(px-x,py-y)>34)return;
- const col=INKS[ink]==='#ffffff'?INKS['파랑']:INKS[ink],c=dot.marks[i];
- if(dot.at>0)stroke(line([dot.pts[(dot.at-1)%n],[px,py]]),col,11).setAttribute('pointer-events','none'),dot.lineG.appendChild(S.lastChild);
- c.setAttribute('fill','#fff');c.setAttribute('stroke',col);
- chime([440+dot.at*40]);dot.at++;dot.band.setAttribute('d','');
- if(dot.at>n)finishDots(col);else nextDot();
+ const n=dot.pts.length;let i=-1,near=34;
+ dot.pts.forEach(([a,b],k)=>{const d=Math.hypot(a-x,b-y);if(d<near){near=d;i=k}});
+ if(i<0||i===dot.last)return;
+ const p=dot.last,col=inkColor();
+ if(p!==null&&((p+1)%n===i||(i+1)%n===p)){
+  const key=(i+1)%n===p?i:p;
+  if(!dot.edges.has(key)){
+   dot.edges.add(key);dot.lineG.appendChild(stroke(line([dot.pts[p],dot.pts[i]]),col,11));
+   dot.marks[p].setAttribute('stroke',col);dot.marks[i].setAttribute('stroke',col);chime([440+dot.edges.size*40]);
+  }
+ }
+ pickDot(i);dot.band.setAttribute('d','');
+ if(dot.edges.size===n)finishDots(col);
 }
 function finishDots(col){
- dot.done=true;nextDot();
+ dot.done=true;pickDot(null);
  const g=el('g',{},dot.art),inner=el('g',{},g);
  el('path',{d:line(dot.pts)+'Z',fill:col,'fill-opacity':.35,stroke:col,'stroke-width':11,'stroke-linejoin':'round'},inner);
  const cy=H/2+(dot.name==='세모'?25:0);
  el('g',{transform:`translate(${W/2} ${cy}) scale(1.4)`},inner).innerHTML=face(-6,13);
- dot.marks.forEach(c=>c.parentNode.style.display='none');dot.lineG.style.display='none';
- dance(g);party(W/2,H/2);cheer(true);msg.textContent=`${dot.name} 완성! 참 잘했어요!`;
+ for(const e of [dot.guide,dot.lineG,dot.band,dot.marks[0].parentNode])e.style.display='none';
+ const tail=/[가-힣]/.test(dot.name)&&(dot.name.charCodeAt(dot.name.length-1)-44032)%28?'이에요':'예요';
+ const title=`이건 ${dot.name}${tail}!`,about=ABOUT[dot.name]+'.';
+ const box=document.getElementById('desc');
+ box.innerHTML=`<b>${title}</b><span>${about}</span>`;box.style.top=S.getBoundingClientRect().top+14+'px';box.hidden=false;
+ dance(g);party(W/2,H/2);cheer(true,`${title} ${about} 참 잘했어요!`);msg.textContent='완성!';
 }
 function coloring(){
  el('rect',{x:10,y:6,width:W-20,height:H-12,rx:30,fill:'#fffdf8','pointer-events':'none'});
@@ -490,20 +509,22 @@ function arrive(l){
 }
 let nextTimer;
 const PRAISE=['참 잘했어요!','우와, 최고예요!','정말 멋져요!','대단해요!','해냈구나!'];
-function say(t){
+function say(t,slow){
  if(!sound||!window.speechSynthesis)return;
- const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.pitch=1.4;u.rate=.95;
+ const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.pitch=slow?1.25:1.4;u.rate=slow?.82:.95;
+ const ko=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').startsWith('ko'));
+ const v=ko.find(v=>/yuna|유나|sora|소라|sunhi|선희|female|여/i.test(v.name))||ko[0];if(v)u.voice=v;
  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 // 아이폰은 첫 터치 때 한 번 깨워 두어야 목소리가 나와요
 document.addEventListener('click',()=>{if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(''))},{once:true});
-function celebrate(){
+function celebrate(speech){
  const box=document.getElementById('cheer'),t=PRAISE[Math.random()*PRAISE.length|0];
- box.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;color:${CC[i%6]};font-size:${18+Math.random()*20}px;animation-delay:${Math.random()*.8}s">${'★♥●✿■'[i%5]}</i>`).join('')+`<b>${t}</b>`;
- say(t);setTimeout(()=>box.innerHTML='',3500);
+ box.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;color:${CC[i%6]};font-size:${18+Math.random()*20}px;animation-delay:${Math.random()*.8}s">${'★♥●✿■'[i%5]}</i>`).join('')+(speech?'':`<b>${t}</b>`);
+ say(speech||t,!!speech);setTimeout(()=>box.innerHTML='',3500);
 }
-function cheer(all){
- if(all){nextTimer=setTimeout(()=>{celebrate();nextTimer=setTimeout(()=>{if(mode==='dots')dotPic=(dotPic+1)%DOTS.length;shuffle();build()},2400)},900)}msg.textContent=all?'모두 만났어요. 참 잘했어요!':'친구를 만났어요!';if(all){for(let i=1;i<4;i++)setTimeout(()=>{if(msg.textContent.startsWith('모두'))stars(W*i/4,H*(.3+.15*(i%2)))},i*300)}chime(all?[523,659,784,1047]:[523,784])}
+function cheer(all,speech){
+ if(all){nextTimer=setTimeout(()=>{celebrate(speech);nextTimer=setTimeout(()=>{if(mode==='dots')dotPic=(dotPic+1)%DOTS.length;shuffle();build()},speech?6500:2400)},900)}msg.textContent=all?'모두 만났어요. 참 잘했어요!':'친구를 만났어요!';if(all){for(let i=1;i<4;i++)setTimeout(()=>{if(msg.textContent.startsWith('모두'))stars(W*i/4,H*(.3+.15*(i%2)))},i*300)}chime(all?[523,659,784,1047]:[523,784])}
 
 const TOOLS={
  '크레용':[[16,.6],[11,1,'1 6']],
@@ -710,7 +731,7 @@ document.getElementById('prev').onclick=()=>step(-1);
 document.getElementById('next').onclick=()=>step(1);
 function step(d){if(mode==='dots')dotPic=(dotPic+d+DOTS.length)%DOTS.length;if(mode==='color')pic=pic;shuffle();build()}
 const home=document.getElementById('home');
-document.getElementById('back').onclick=()=>{clearTimeout(nextTimer);document.getElementById('cheer').innerHTML='';if(window.speechSynthesis)speechSynthesis.cancel();photo=null;cats.hidden=true;home.hidden=false};
+document.getElementById('back').onclick=()=>{document.getElementById('desc').hidden=true;clearTimeout(nextTimer);document.getElementById('cheer').innerHTML='';if(window.speechSynthesis)speechSynthesis.cancel();photo=null;cats.hidden=true;home.hidden=false};
 const cats=document.getElementById('cats');
 function start(m){
  mode=m;home.hidden=true;cats.hidden=m!=='trace';
