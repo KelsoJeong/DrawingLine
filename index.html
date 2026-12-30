@@ -122,13 +122,19 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 @keyframes blink{from{opacity:.15}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.blink,#hello .heart{animation:none}}
 #more{font-size:26px;line-height:1}#spectrum{width:100%;max-width:340px;height:auto;border-radius:18px;touch-action:none;flex-basis:auto}
+#nameForm{display:flex;flex-direction:column;gap:14px;width:min(320px,86%)}
+#nameIn{font:inherit;font-size:28px;text-align:center;padding:14px;border:6px solid #ff9cc0;border-radius:999px;background:#fff;color:#5a4a78;-webkit-user-select:text;user-select:text}
+#nameForm button{font-size:24px;background:#fff0a3}
+#rename{font-size:17px;min-height:44px}
 </style>
 </head>
 <body>
 <div id="hello">
 <div class="heart">♥</div>
-<p><b>정하람 사랑해</b>재밌게 놀아라</p>
+<p><b id="love"></b>재밌게 놀아라</p>
+<form id="nameForm" autocomplete="off"><input id="nameIn" maxlength="10" placeholder="아이 이름" aria-label="아이 이름" enterkeyhint="done"><button>저장하고 놀기</button></form>
 <button id="go">놀러 가기</button>
+<button id="rename">이름 바꾸기</button>
 </div>
 <div id="home">
 <button id="snd" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l8-7v22l-8-7H4z"/><path class="on" d="M23 11q5 5 0 10"/><path class="off" d="M22 12l8 8M30 12l-8 8"/></svg></button>
@@ -813,14 +819,31 @@ function faces(){
  $('colors').append(more,cv);
  $('dColor').addEventListener('click',()=>cv.hidden=true);
 }
-$('go').onclick=()=>{
+// 이름은 코드에 넣지 않고 이 기기에만 저장해요
+let kid='';
+try{kid=localStorage.getItem('kidName')||''}catch(_){}
+function showHello(edit){
+ const ask=edit||!kid;
+ $('love').textContent=kid?`${kid} 사랑해`:'사랑해';
+ $('nameForm').hidden=!ask;$('go').hidden=$('rename').hidden=ask;
+ $('nameIn').value=kid;
+}
+function greet(){
  $('hello').hidden=true;
  if(!sound||!window.speechSynthesis)return;
- const u=new SpeechSynthesisUtterance('정하람, 사랑해. 재밌게 놀아라.');u.lang='ko-KR';u.pitch=1.2;u.rate=.8;u.volume=.9;
+ const u=new SpeechSynthesisUtterance(`${kid?kid+', ':''}사랑해. 재밌게 놀아라.`);u.lang='ko-KR';u.pitch=1.2;u.rate=.8;u.volume=.9;
  const ko=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').startsWith('ko'));
  const v=ko.find(v=>/yuna|유나|sora|소라|sunhi|선희|female|여/i.test(v.name))||ko[0];if(v)u.voice=v;
  speechSynthesis.speak(u);
+}
+$('go').onclick=greet;
+$('rename').onclick=()=>showHello(true);
+$('nameForm').onsubmit=e=>{
+ e.preventDefault();kid=$('nameIn').value.trim();
+ try{localStorage.setItem('kidName',kid)}catch(_){}
+ $('nameIn').blur();showHello();greet();
 };
+showHello();
 $('file').onchange=e=>{const f=e.target.files[0];if(f)loadPhoto(f);e.target.value=''};
 for(const [n,icon,fn] of [['사진 고르기','<path d="M16 8v16M8 16h16"/>',()=>$('file').click()],['사진 빼기','<path d="M9 9l14 14M23 9L9 23"/>',()=>{photo=null;build()}]]){
  const b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=`<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">${icon}</svg>`;b.onclick=fn;$('photos').appendChild(b)}
