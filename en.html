@@ -747,6 +747,16 @@ function sideDrawn(e){
  const [a,b]=[e.pts[0],e.pts[e.pts.length-1]],len=Math.hypot(a[0]-b[0],a[1]-b[1]),step=len/(e.pts.length-1);
  return hit>=e.pts.length*(len<110?.5:.7)&&max*step<=Math.max(step*1.5,Math.min(Math.max(24,dot.slack),Math.max(24,len*.28)));
 }
+// When the finger lifts, roughly drawn is enough: about 60% of each long side, and short sides may be missing
+function nearlyDone(){
+ const len=e=>Math.hypot(e.pts[0][0]-e.pts[e.pts.length-1][0],e.pts[0][1]-e.pts[e.pts.length-1][1]),all=dot.edges.reduce((t,e)=>t+len(e),0);
+ let drawn=0,ok=true;
+ for(const e of dot.edges){
+  const part=e.pts.filter(p=>p[2]).length/e.pts.length,l=len(e);drawn+=l*(e.done?1:part);
+  if(part>=.6)e.done=true;else if(!e.done&&l>=all*.12)ok=false;
+ }
+ return ok&&drawn>=all*.72;
+}
 function dotCheck(x,y){
  let near=1e9;lightDots(x,y);
  // Only the side closest to the finger counts, so a side cannot be skipped by drawing its neighbors
@@ -873,7 +883,7 @@ function wake(){
 }
 function stopShow(){
  if(!show)return;
- const s=show;show=null;clearTimeout(s.timer);clearTimeout(s.next);$('play').className='';
+ const s=show;show=null;clearTimeout(s.timer);cancelAnimationFrame(s.next);$('play').className='';
  if(s.kind==='alive'){picG.removeAttribute('class');inner.removeAttribute('mask');s.mask.remove();$('desc').hidden=true}
  else{s.walker.remove();eachLeaf(paint,g=>bouncer(g).classList.remove('jig','on'));if(s.out)s.out.gain.setTargetAtTime(0,ac.currentTime,.05)}
  if(window.speechSynthesis)speechSynthesis.cancel();
@@ -884,48 +894,75 @@ const VOICES={'Blue':'sine','Sky blue':'sine','Purple':'sine','Green':'sine','Bl
 // A sticker keeps its place, so only its inside bounces
 const bouncer=g=>g.dataset.stamp?g.firstChild:g;
 function jig(g,on){const b=bouncer(g);b.classList.remove("jig","born");b.getBoundingClientRect();b.classList.add("jig");if(on)b.classList.add("on")}
-function notesOf(){
- const list=[];
+// Every line as points 8px apart, in the order it was drawn, without the parts the eraser took away
+function runsOf(){
+ const runs=[],pt=S.createSVGPoint();
  eachLeaf(paint,g=>{
-  const at=[],up=[];for(let p=g.parentNode;p!==paint;p=p.parentNode)up.push(p.wipe);
-  if(g.at)at.push(g.at);
+  const up=[];for(let p=g.parentNode;p!==paint;p=p.parentNode)up.push(p.wipe);
+  let pts=[];
+  if(g.at)pts=[g.at];
+  else if(g.track){g.track.forEach((q,i)=>{const o=i?g.track[i-1]:q,n=Math.max(1,Math.ceil(Math.hypot(q[0]-o[0],q[1]-o[1])/8));for(let k=1;k<=n;k++)pts.push([o[0]+(q[0]-o[0])*k/n,o[1]+(q[1]-o[1])*k/n])})}
   else{const p=g.querySelector('path');if(!p||!p.getAttribute('d'))return;
-   const len=p.getTotalLength(),b=p.getBBox(),n=Math.max(1,Math.min(8,Math.round(Math.max(len,Math.hypot(b.width,b.height))/85)));
-   for(let i=0;i<n;i++){const q=p.getPointAtLength(len*(n>1?i/(n-1):.5));at.push([q.x,q.y])}}
-  // Skip what the eraser took away
-  const pt=S.createSVGPoint();
-  for(const [x,y] of at){pt.x=x;pt.y=y;if(!up.some(w=>w.p.isPointInStroke(pt)))list.push({x,y,g})}
+   const len=p.getTotalLength(),n=Math.min(1500,Math.ceil(len/8));for(let i=0;i<=n;i++){const q=p.getPointAtLength(n?len*i/n:0);pts.push([q.x,q.y])}}
+  let run=null;
+  for(const q of pts){
+   pt.x=q[0];pt.y=q[1];
+   if(up.some(w=>w.p.isPointInStroke(pt))){run=null;continue}
+   const o=run&&run.pts[run.pts.length-1];
+   if(!o||Math.hypot(q[0]-o[0],q[1]-o[1])>40)runs.push(run={g,pts:[q],at:[0]});
+   else{run.at.push(run.at[run.at.length-1]+Math.hypot(q[0]-o[0],q[1]-o[1]));run.pts.push(q)}
+  }
  });
- const max=90;return list.length>max?Array.from({length:max},(_,i)=>list[i*list.length/max|0]):list;
+ return runs;
 }
 function playSong(){
- const list=notesOf();
+ const list=runsOf();
  if(!list.length){speak('Draw something first!');return}
  startMusic();
- const size=Math.max(54,Math.min(84,Math.min(W,H)*.15)),walker=el('g',{class:'walker','pointer-events':'none'});
+ const size=Math.max(54,Math.min(84,Math.min(W,H)*.15)),walker=el('g',{'pointer-events':'none'});
  el('image',{href:ANIMALS[cast[0]][1],x:-size/2,y:-size*.95,width:size,height:size},el('g',{class:'step go'},walker));
- const go=n=>walker.style.transform=`translate(${n.x}px,${n.y}px)`;go(list[0]);
+ let here=list[0].pts[0];const go=(x,y)=>{here=[x,y];walker.setAttribute('transform',`translate(${x} ${y})`)};go(...here);
  show={kind:'song',walker};$('play').className='on';
  if(ac){const out=show.out=ac.createGain();out.gain.value=sound?.11:0;out.connect(ac.destination)}
- let i=0;const me=show;
- const beat=()=>{
-  if(show!==me)return;
+ // Slow walking pace: 130px a second and a note about every half second; only very full pages go faster
+ const PACE=130,BEAT=.46,HOP=.45,me=show;
+ const time=list.reduce((t,r)=>t+r.at[r.at.length-1]/PACE+HOP+(r.at.length<4?BEAT:0),0),fast=Math.max(1,time/90);
+ let i=0,run=0,d=0,due=0,hop=0,from=here,last=0;
+ const play=(x,y,g)=>{
   const t=ac?ac.currentTime+.02:0,out=me.out,c=BASS[(i>>3)%4];
-  if(out)out.gain.value=sound?.11:0;
-  if(i<list.length){
-   const n=list[i],row=Math.max(0,Math.min(11,Math.round((1-n.y/H)*11))),f=TUNE[row],v=VOICES[n.g.dataset.ink]||'triangle';
-   if(out){note(f,t,.42,v==='square'?.25:.9,v,out);note(f*2,t,.2,.2,'sine',out);if(i%2)c.slice(1).forEach(h=>note(h,t,.12,.2,'triangle',out));else note(c[0],t,.25,.6,'triangle',out)}
-   if(n.g.dataset.stamp&&list[i-1]?.g!==n.g)sfx(n.g.dataset.stamp);
-   go(n);jig(n.g);
-   const s=el('g',{transform:`translate(${n.x} ${n.y-size*.8})`,'pointer-events':'none'}),tx=el('text',{class:'rise','text-anchor':'middle','font-size':30,fill:CC[i%6]},s);tx.textContent='♪♫'[i%2];tx.style.setProperty('--x',(i%3-1)*25+'px');setTimeout(()=>s.remove(),2300);
-   i++;me.next=setTimeout(beat,i<list.length?250:420);return;
+  if(out){
+   out.gain.value=sound?.11:0;
+   const f=TUNE[Math.max(0,Math.min(11,Math.round((1-y/H)*11)))],v=VOICES[g.dataset.ink]||'triangle';
+   note(f,t,.6,v==='square'?.25:.9,v,out);note(f*2,t,.25,.2,'sine',out);if(i%2)c.slice(1).forEach(h=>note(h,t,.16,.2,'triangle',out));else note(c[0],t,.32,.6,'triangle',out);
   }
+  const s=el('g',{transform:`translate(${x} ${y-size*.8})`,'pointer-events':'none'}),tx=el('text',{class:'rise','text-anchor':'middle','font-size':30,fill:CC[i%6]},s);tx.textContent='♪♫'[i%2];tx.style.setProperty('--x',(i%3-1)*25+'px');setTimeout(()=>s.remove(),2300);
+  i++;
+ };
+ const beat=now=>{
+  if(show!==me)return;
+  const dt=last?Math.min(.1,(now-last)/1000)*fast:0;last=now;
+  const r=list[run];
+  if(r){
+   const len=r.at[r.at.length-1],[sx,sy]=r.pts[0];
+   if(hop<1){ // a little jump to where the next line starts
+    hop=Math.min(1,hop+dt/HOP);go(from[0]+(sx-from[0])*hop,from[1]+(sy-from[1])*hop-Math.sin(hop*PI)*(run?34:0));
+    if(hop===1){due=0;d=0;if(r.g.dataset.stamp){sfx(r.g.dataset.stamp);jig(r.g)}}
+   }else{
+    d+=dt*PACE;const at=Math.min(d,len);let k=r.k||0;while(k<r.at.length-2&&r.at[k+1]<at)k++;r.k=k;
+    const p=r.pts[k],q=r.pts[k+1]||p,s=(at-r.at[k])/((r.at[k+1]-r.at[k])||1);
+    go(p[0]+(q[0]-p[0])*s,p[1]+(q[1]-p[1])*s);
+    if(d>=due&&due<=len){play(...here,r.g);due+=PACE*BEAT}
+    if(d>=Math.max(len,len<24?PACE*BEAT:0)){if(!r.g.dataset.stamp&&(list[run+1]||{}).g!==r.g)jig(r.g);from=here;run++;hop=0}
+   }
+   me.next=requestAnimationFrame(beat);return;
+  }
+  const t=ac?ac.currentTime+.02:0,out=me.out;
   // The whole drawing dances at the end
   if(out)[262,523,659,784,1047].forEach((f,k)=>note(f,t+k*.07,1.1,.6,'triangle',out));
   eachLeaf(paint,g=>jig(g,true));
   celebrate('What a beautiful song! You made it!');me.timer=setTimeout(stopShow,3600);
  };
- me.next=setTimeout(beat,350);
+ me.next=requestAnimationFrame(beat);
 }
 $('play').onclick=()=>{pop.hidden=true;$('spectrum').hidden=true;if(show)stopShow();else if(mode==='color')wake();else playSong()};
 
@@ -1216,7 +1253,7 @@ S.addEventListener('pointerdown',e=>{
  const spray=tool==='Spray',g=el('g',spray||tool==='Dots'?{}:{'data-w':TOOLS[tool][0][0]*thick},paint);
  const stamp=tool==='Sparkles'||tool==='Flower stamp';
  const parts=TOOLS[tool].map(([w,o,dash,col])=>stroke('',col||INKS[ink],w*thick,dash?{opacity:o,'stroke-dasharray':dash.split(' ').map(n=>n*thick).join(' ')}:{opacity:o}));
- parts.forEach(p=>g.appendChild(p));g.dataset.ink=ink;
+ parts.forEach(p=>g.appendChild(p));g.dataset.ink=ink;if(spray||stamp)g.track=[];
  if(stamp)parts[0].setAttribute('fill',INKS[ink]);
  active={id:e.pointerId,parts,spray,stamp:stamp&&tool,mirror:tool==='Mirror',md:`M${W-sideW()-x} ${y}`,x,y,d:spray||stamp?'':`M${x} ${y}`,from:nearLink(x,y)};
  draw(x,y);
@@ -1237,6 +1274,7 @@ function draw(x,y){
  if(a.shape&&LINE_ICONS[a.shape]){drawLine(a,x,y);return}
  if(a.erase){a.d+=`L${x} ${y}`;a.p.setAttribute('d',a.d);if(Math.hypot(x-a.x,y-a.y)>10)a.moved=true;return}
  if(a.shape){const r=Math.hypot(x-a.x,y-a.y);if(r>15)a.p.setAttribute('d',shapeD(a.shape,a.x,a.y,r));return}
+ const track=a.parts[0].parentNode.track;if(track)track.push([x,y]);
  if(a.spray)for(let i=0;i<9;i++){const r=26*thick*Math.sqrt(Math.random()),t=Math.random()*7;a.d+=`M${(x+r*Math.cos(t)).toFixed(1)} ${(y+r*Math.sin(t)).toFixed(1)}h.1`}
  else if(a.stamp)stampAt(a,x,y);
  else{a.d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;if(a.mirror)a.md+=`L${(W-sideW()-x).toFixed(1)} ${y.toFixed(1)}`}
@@ -1256,7 +1294,7 @@ S.addEventListener('pointermove',e=>{
  }
 if(active&&e.pointerId===active.id)draw(...pos(e))});
 function end(e){
- if(e.pointerId===dragging){dragging=null;if(dot){dot.path=null;rest_();if(!dot.done)guideHint(true)}}
+ if(e.pointerId===dragging){dragging=null;if(dot){const drew=dot.path;dot.path=null;rest_();if(!dot.done&&drew&&nearlyDone())finishDots();if(!dot.done)guideHint(true)}}
  if(!active||e.pointerId!==active.id)return;
  if(active.part&&!active.moved&&e.type==='pointerup')active.part.setAttribute('fill','#fff');
  rest(active.lane);
