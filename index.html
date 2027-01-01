@@ -141,7 +141,8 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 #side #colors button[aria-pressed="true"]{outline:4px solid var(--ink);outline-offset:-1px}
 #side #spectrum{position:absolute;right:100%;bottom:8px;width:min(270px,70vw);border:5px solid #fff;box-shadow:0 4px 18px #0004}
 #home button[data-m] b{line-height:1.1}
-#side{position:absolute;right:0;top:0;bottom:0;background:#ffffff80;border-radius:26px 0 0 26px}
+#cats svg{height:26px}#cats i{display:block;font-style:normal;font-size:17px;line-height:1;pointer-events:none}
+#side{position:absolute;right:0;top:0;bottom:0;background:#eef1f5;border-radius:26px 0 0 26px}
 #stage{position:relative}
 #pop>#tools.on{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}
 #pop>#shapes.on{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}
@@ -226,7 +227,7 @@ const THEMES=[
 let season=Math.random()*4|0;
 function shuffle(){
  // Deal patterns like cards so none repeats until all have been used
- if(deck.length<3)deck=mix([...Array(18).keys()]);
+ if(deck.length<3)deck=mix([...Array(21).keys()]);
  order=deck.splice(0,3);flips=[0,1,2].map(()=>Math.random()<.5?-1:1);
  // Changes in order: spring → summer → autumn → winter
  season=(season+1)%4;theme=THEMES[season*2+(Math.random()*2|0)];
@@ -234,10 +235,14 @@ function shuffle(){
 }
 shuffle();
 function friend(kind,c,x,y,s){const g=el('g',{transform:`translate(${x} ${y}) scale(${s/100})`});el('ellipse',{cy:47,rx:54,ry:14,fill:c},g);el('ellipse',{cy:42,rx:54,ry:14,fill:soft(c,.55)},g);KINDS[kind](el('g',{},g),c);return g}
+// Bars and the phone's own edges take the page's colors, so no other color shows at the rim
+function frameColors(top,bottom){
+ const root=document.documentElement;root.style.setProperty('--top',top);document.body.style.background=top;
+ root.style.background=`linear-gradient(${top} 50%,${bottom} 50%)`;document.getElementById('dock').style.background=bottom;
+}
 function scene(){
  const [a,b,h1,h2,sun,time]=theme;
- document.documentElement.style.setProperty('--top',a);document.body.style.background=a;
- document.getElementById('dock').style.background=mode==='draw'?'':h2;
+ frameColors(a,h2);
  const back=el('g',{'pointer-events':'none'}),R=Math.random;
  const g=el('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},el('defs',{},back));
  el('stop',{offset:0,'stop-color':a},g);el('stop',{offset:1,'stop-color':b},g);
@@ -276,7 +281,7 @@ function scene(){
 // Soft mist over the middle of the scene so the play area stands out without a paper panel
 function mist(){
  const g=el('linearGradient',{id:'mist',x1:0,y1:0,x2:0,y2:1},el('defs',{}));
- const k=mode==='trace'?.3:.5;
+ const k=mode==='trace'?.35:.5;
  [[0,0],[.15,k],[.75,k],[1,0]].forEach(([o,v])=>el('stop',{offset:o,'stop-color':'#fff','stop-opacity':v},g));
  el('rect',{width:W,height:H,fill:'url(#mist)','pointer-events':'none'});
 }
@@ -339,9 +344,26 @@ PAT[4].push(
  seq(u=>[u,1-1.6*Math.abs(wave(u,2))],u=>[u,stair(u,4)]), // hop, hop, up the stairs
  seq(u=>[u,stair(u,4)],u=>[u,-Math.cos(u*PI)]), // stairs and a slide
  seq(u=>[u,wave(u,2)],u=>[u,zig(u,4)],u=>[u,wave(u,2)])); // wave, zigzag, wave
-const CATS=['Straight paths','Round paths','Zigzag paths','Loopy paths','Adventure paths','Find the pairs'];
+// Extra gentle shapes for the first levels
+const EASY=[u=>[u,.25*Math.sin(u*PI)],u=>[u,.6*u-.3],u=>[u,.35*Math.cos(u*PI)],poly([0,0],[.5,0],[1,.5]),poly([0,0],[.5,.5],[1,.5]),u=>[u,.4*Math.abs(2*u-1)],
+ u=>[u,.3*wave(u,2)],poly([0,.2],[.5,.2],[.5,-.2],[1,-.2]),poly([0,.3],[.3,.3],[.4,-.2],[.6,-.2],[.7,.3],[1,.3]),u=>[u,.6*u*u],u=>[u,.6*Math.sqrt(u)],u=>[u,.3*zig(u,2)],
+ u=>[u,-.25*Math.cos(u*PI*2)],poly([0,-.3],[.35,.3],[.65,.3],[1,-.3]),u=>[u,.3*wave(u,3)]];
+// Difficulty = how long the path is and how much it turns. Sort every shape by it and cut into five levels
+function difficulty(f){
+ let len=0,turn=0,last=null,[px,py]=f(0);
+ for(let k=1;k<=300;k++){const [x,y]=f(k/300),dx=(x-px)*2.4,dy=y-py,d=Math.hypot(dx,dy);if(d<.004)continue;
+  const a=Math.atan2(dy,dx);if(last!==null)turn+=Math.abs(Math.atan2(Math.sin(a-last),Math.cos(a-last)));last=a;len+=d;px=x;py=y}
+ return len+turn*.5;
+}
+const RANKED=[...EASY,...PAT.flat()].map(f=>[difficulty(f),f]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+const LEVELS=[0,1,2,3,4].map(i=>RANKED.slice(i*21,i*21+21));
+let pages=0;
+function setLevel(i){cat=i;pages=0;deck=[];[...document.getElementById('cats').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+// After three finished pages, move up one level
+function levelUp(){if(mode==='trace'&&cat<4&&++pages>=3)setLevel(cat+1)}
+const CATS=['Level 1','Level 2','Level 3','Level 4','Level 5','Find the pairs'];
 let cat=0;
-const route=i=>u=>{const [a,b]=PAT[cat][order[i]](u);return [a,b*flips[i]]};
+const route=i=>u=>{const [a,b]=LEVELS[cat][order[i]](u);return [a,b*flips[i]]};
 function path(f,x0,x1,y,amp){
  const raw=Array.from({length:801},(_,k)=>{const [a,b]=f(k/800);return [x0+(x1-x0)*a,y+amp*b]});
  const out=[raw[0]];let [px,py]=raw[0];
@@ -349,8 +371,8 @@ function path(f,x0,x1,y,amp){
  out.push(raw[800]);return out;
 }
 const line=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
-// Road in the lane's own color: edge, surface, center dots
-const road=(d,c,a={},w=Math.max(25,Math.min(40,W*.068)))=>[stroke(d,c,w,a),stroke(d,soft(c,.78),w*.76,a),stroke(d,c,5,{'stroke-dasharray':'1 13',...a})];
+// Faint guide: a soft band with light dots, no outlines
+const road=(d,c)=>{stroke(d,'#fff',Math.max(25,Math.min(40,W*.068)),{opacity:.45});stroke(d,c,5,{'stroke-dasharray':'.1 14',opacity:.85})};
 const stroke=(d,c,w,extra={})=>el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round','stroke-linejoin':'round',...extra});
 function stars(x,y){
  for(let i=0;i<10;i++){const a=i*PI/5,g=el('g',{transform:`translate(${x} ${y})`,'pointer-events':'none'});
@@ -360,28 +382,26 @@ function stars(x,y){
 
 function build(){
  const r=S.getBoundingClientRect();W=r.width;H=r.height;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
- clearTimeout(nextTimer);document.getElementById('desc').hidden=true;S.innerHTML='';lanes=[];links=[];active=null;scene();if(mode!=='draw')mist();
+ clearTimeout(nextTimer);document.getElementById('desc').hidden=true;S.innerHTML='';lanes=[];links=[];active=null;
+ if(mode==='draw'||mode==='color'){frameColors('#ffffff','#eef1f5');el('rect',{width:W,height:H,fill:'#fff','pointer-events':'none'})}
+ else{scene();mist()}
  const lh=H*.94/3,size=Math.max(40,Math.min(lh*.72,W*.17,110)),y0=i=>H*.03+lh*(i+.5);
  if(mode==='draw'){
   msg.textContent='Draw anything you like';
-  el('rect',{x:10,y:6,width:W-20,height:H-12,rx:30,fill:'#fffdf8',stroke:'#fff','stroke-width':6,'pointer-events':'none'});
  }else if(mode==='dots'){
   msg.textContent='Draw along the dotted line';
   dotBoard();
  }else if(mode==='color'&&photo){
   msg.textContent='';
-  const b=photoBox(),off={'pointer-events':'none'};
-  el('rect',{x:b.x-9,y:b.y-3,width:b.width+18,height:b.height+18,rx:24,fill:theme[3],stroke:'#0002','stroke-width':2,...off});
-  el('rect',{x:b.x-9,y:b.y-9,width:b.width+18,height:b.height+18,rx:24,fill:'#fff',...off});
  }else if(mode==='color'){
   msg.textContent='Brush on some color';
   coloring();
  }else if(cat<5){
   msg.textContent='Draw a path to your friend';
-  const span=[0,1,2].map(i=>{let a=9,b=-9;for(let k=0;k<=200;k++){const v=route(i)(k/200)[1];a=Math.min(a,v);b=Math.max(b,v)}return [a,b]});
-  const weight=span.map(([a,b])=>.7+(b-a)/2),sum=weight[0]+weight[1]+weight[2],x0=size*1.25+6,x1=W-x0,free=H*.96-3*size*1.2;
+  const n=cat===4?2:3,span=[...Array(n).keys()].map(i=>{let a=9,b=-9;for(let k=0;k<=200;k++){const v=route(i)(k/200)[1];a=Math.min(a,v);b=Math.max(b,v)}return [a,b]});
+  const weight=span.map(([a,b])=>.7+(b-a)/2),sum=weight.reduce((p,q)=>p+q),x0=size*1.25+6,x1=W-x0,free=H*.96-n*size*1.2;
   let top=H*.02;
-  for(let i=0;i<3;i++){
+  for(let i=0;i<n;i++){
    const [lo,hi]=span[i],room=Math.max(20,free*weight[i]/sum),laneH=size*1.2+Math.max(0,free*weight[i]/sum),c=CC[i],kind=cast[i];
    const amp=hi-lo>.01?Math.min(room/(hi-lo),(x1-x0)*.34):0,y=top+laneH/2-amp*(lo+hi)/2;top+=laneH;
    const pts=path(route(i),x0,x1,y,amp),first=pts[0],last=pts[pts.length-1];
@@ -541,14 +561,14 @@ const ABOUT={
 function dotBoard(){
  const [name,raw]=DOTS[dotPic],R=Math.min((W-90)/2,(H-90)/2);
  const pts=raw.map(([a,b])=>[W/2+a*R,H/2+b*R]),d=line(pts)+'Z',off={'pointer-events':'none'};
- const c=CC[0],guide=el('g',off);road(d,c,off).forEach(p=>guide.appendChild(p));
+ const guide=stroke(d,'#7d8b9b',6,{'stroke-dasharray':'.1 15',opacity:.5,...off});
  const hint=stroke(d,'#ffd93d',28,{class:'blink',...off});hint.style.display='none';
  const art=el('g',off),lineG=el('g',off),marks=el('g',off);
  // Check points along each side: mark the ones the finger passes
  const edges=pts.map(([ax,ay],i)=>{const [bx,by]=pts[(i+1)%pts.length],n=Math.max(2,Math.ceil(Math.hypot(bx-ax,by-ay)/10));
   return {pts:Array.from({length:n+1},(_,k)=>[ax+(bx-ax)*k/n,ay+(by-ay)*k/n,false]),done:false}});
- pts.forEach(([x,y])=>el('circle',{cx:x,cy:y,r:13,fill:'#fff',stroke:c,'stroke-width':6},marks));
- dot={name,reach:Math.max(40,Math.min(60,R*.24)),pts,edges,guide,hint,art,lineG,marks,done:false,path:null,d:'',x:0,y:0};
+ pts.forEach(([x,y])=>el('circle',{cx:x,cy:y,r:10,fill:'#fff',stroke:'#a9b4c0','stroke-width':4},marks));
+ dot={name,reach:Math.max(40,Math.min(60,R*.24)),slack:Math.max(20,Math.min(40,R*.14)),pts,edges,guide,hint,art,lineG,marks,done:false,path:null,d:'',x:0,y:0};
 }
 const inkColor=()=>ink==='White'?INKS['Blue']:INKS[ink];
 let hintTimer;
@@ -572,16 +592,24 @@ function dotMove(x,y){
  for(let i=1;i<=n&&!dot.done;i++)dotCheck(ox+(x-ox)*i/n,oy+(y-oy)*i/n);
  dot.x=x;dot.y=y;
 }
+// A side is drawn when the line runs from dot to dot: no large gap anywhere, including at the ends
+function sideDrawn(e){
+ let gap=0,max=0,hit=0;
+ for(const p of e.pts){if(p[2]){hit++;gap=0}else max=Math.max(max,++gap)}
+ const [a,b]=[e.pts[0],e.pts[e.pts.length-1]],len=Math.hypot(a[0]-b[0],a[1]-b[1]),step=len/(e.pts.length-1);
+ return hit>=e.pts.length*.7&&max*step<=Math.max(step*1.5,Math.min(dot.slack,len*.28));
+}
 function dotCheck(x,y){
  let near=1e9;
  // Only the side closest to the finger counts, so a side cannot be skipped by drawing its neighbors
  const gaps=dot.edges.map(e=>Math.min(...e.pts.map(p=>Math.hypot(p[0]-x,p[1]-y))));near=Math.min(...gaps);
- dot.edges.forEach((e,i)=>{if(gaps[i]>near+5||near>dot.reach)return;
-  // Mark a short stretch (a fifth of the side each way), so passing a corner never fills a short side
-  const k=e.pts.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)===gaps[i]),s=(e.pts.length-1)*.2;
+ const second=[...gaps].sort((a,b)=>a-b)[1];
+ dot.edges.forEach((e,i)=>{if(gaps[i]>near||near>dot.reach||second-near<3)return; // at a corner, neither side gets credit
+  // Mark only the spot beside the finger, so a side fills exactly as far as it was drawn
+  const k=e.pts.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)===gaps[i]),s=1;
   e.pts.forEach((p,j)=>{if(Math.abs(j-k)<=s)p[2]=true})});
  if(near>dot.reach*1.5)guideHint(true);else if(dot.hint.style.display!=='none')guideHint(false);
- for(const e of dot.edges)if(!e.done&&e.pts.filter(p=>p[2]).length>=e.pts.length*.65){e.done=true;chime([523])}
+ for(const e of dot.edges)if(!e.done&&sideDrawn(e)){e.done=true;chime([523])}
  if(dot.edges.every(e=>e.done))finishDots(inkColor());
 }
 function finishDots(col){
@@ -597,8 +625,7 @@ function finishDots(col){
  dance(g);party(W/2,H/2);cheer(true,`${title} ${about} Well done!`);msg.textContent='All done!';
 }
 function coloring(){
- const w=W-sideW(),k=Math.min(w*.86,H*.8)/104,y=Math.max(H*.88-54*k,58*k+6);
- el('ellipse',{cx:w/2,cy:y+52*k,rx:44*k,ry:8*k,fill:'#3b4a5a','fill-opacity':.16,'pointer-events':'none'});
+ const w=W-sideW(),k=Math.min(w*.86,H*.8)/104,y=H/2+2*k;
  const g=el('g',{transform:`translate(${w/2} ${y}) scale(${k})`});
  g.innerHTML=TALES[pic][1];
  g.querySelectorAll('rect,circle,ellipse,path').forEach(p=>{
@@ -658,7 +685,7 @@ function celebrate(speech){
  speak(speech||t);setTimeout(()=>box.innerHTML='',3500);
 }
 function cheer(all,speech){
- if(all){nextTimer=setTimeout(()=>{celebrate(speech);nextTimer=setTimeout(()=>{if(mode==='dots')dotPic=(dotPic+1)%DOTS.length;shuffle();build()},speech?6500:2400)},900)}msg.textContent=all?'Everyone is together. Great job!':'You found your friend!';if(all){for(let i=1;i<4;i++)setTimeout(()=>{if(msg.textContent.startsWith('Everyone'))stars(W*i/4,H*(.3+.15*(i%2)))},i*300)}chime(all?[523,659,784,1047]:[523,784])}
+ if(all){nextTimer=setTimeout(()=>{celebrate(speech);nextTimer=setTimeout(()=>{if(mode==='dots')dotPic=(dotPic+1)%DOTS.length;levelUp();shuffle();build()},speech?6500:2400)},900)}msg.textContent=all?'Everyone is together. Great job!':'You found your friend!';if(all){for(let i=1;i<4;i++)setTimeout(()=>{if(msg.textContent.startsWith('Everyone'))stars(W*i/4,H*(.3+.15*(i%2)))},i*300)}chime(all?[523,659,784,1047]:[523,784])}
 
 const TOOLS={
  'Crayon':[[16,.6],[11,1,'1 6']],
@@ -714,12 +741,11 @@ function bucket(x,y){
   if(g.dataset.erase){walk(g);c.globalCompositeOperation='destination-out';c.lineWidth=+g.dataset.erase;c.stroke(new Path2D(g.eraser.getAttribute('d')));c.globalCompositeOperation='source-over'}
   else if(g.dataset.w){c.lineWidth=+g.dataset.w;c.stroke(new Path2D(g.firstChild.getAttribute('d')))}
  }})(paint);
- let box=null;
- if(mode==='color'&&photo){const b=box=photoBox();c.drawImage(photo.canvas,b.x,b.y,b.width,b.height)}
+ if(mode==='color'&&photo){const b=photoBox();c.drawImage(photo.canvas,b.x,b.y,b.width,b.height)}
  const m=c.getImageData(0,0,w,h).data,seen=new Uint8Array(w*h),out=c.createImageData(w,h),q=[(y|0)*w+(x|0)];
  while(q.length){
   const p=q.pop(),px=p%w,py=p/w|0;
-  if(seen[p]||px<10||px>w-10||py<6||py>h-6||m[p*4+3]>60||(box&&(px<box.x||px>box.x+box.width||py<box.y||py>box.y+box.height)))continue;
+  if(seen[p]||px<2||px>w-3||py<2||py>h-3||m[p*4+3]>60)continue;
   seen[p]=1;
   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)out.data[((py+dy)*w+px+dx)*4+3]=255;
   q.push(p-1,p+1,p-w,p+w);
@@ -911,12 +937,12 @@ function start(m){
  build();
 }
 CATS.forEach((n,i)=>{
- const b=document.createElement('button'),f=i<5&&PAT[i][i===0?5:i===3?1:2];
+ const b=document.createElement('button'),f=i<5&&LEVELS[i][[2,8,12,12,14][i]];
  const shape=f?`<path stroke="${['#e8958a','#7fb2d9','#8fbf6e','#c3a0dc','#efb95f'][i]}" d="${line(Array.from({length:121},(_,k)=>{const [x,y]=f(k/120);return [14+x*92,32+y*22]}))}"/>`
   :'<path stroke="#e99ac0" d="M24 18L96 46M24 46L96 18"/><path stroke="#7fb2d9" stroke-width="14" d="M16 18h.1M16 46h.1M104 18h.1M104 46h.1"/>';
- b.innerHTML=`<svg viewBox="0 0 120 64" aria-hidden="true">${shape}</svg>`;
+ b.innerHTML=`<svg viewBox="0 0 120 64" aria-hidden="true">${shape}</svg>${i<5?`<i>${i+1}</i>`:''}`;
  b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i===cat);
- b.onclick=()=>{cat=i;[...cats.children].forEach(x=>x.setAttribute('aria-pressed',x===b));shuffle();build()};cats.appendChild(b);
+ b.onclick=()=>{setLevel(i);shuffle();build()};cats.appendChild(b);
 });
 home.querySelectorAll('button').forEach(b=>b.onclick=()=>{
  start(b.dataset.m);
