@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" translate="no">
+<html lang="ko" translate="no">
 <head>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta charset="utf-8"><meta name="google" content="notranslate">
-<title>Let’s Draw!</title>
-<meta name="apple-mobile-web-app-title" content="Let’s Draw!">
-<meta name="claude:search" content="A drawing playground for preschoolers on tablets and phones. Trace paths with a finger to bring animal friends together, connect shapes, draw freely and color pictures.">
+<title>그리기 놀이 할까?</title>
+<meta name="apple-mobile-web-app-title" content="그리기 놀이">
+<meta name="claude:search" content="태블릿과 폰에서 즐기는 유아 그리기 놀이. 손가락으로 길을 따라 동물 친구를 만나고, 도형을 잇고, 마음껏 그리고 색칠해요.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
@@ -166,6 +166,13 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 .alive .eye{transform-box:fill-box;transform-origin:center;animation:eye 2.2s linear infinite}@keyframes eye{0%,88%,100%{transform:none}94%{transform:scaleY(.1)}}
 .jig{transform-box:fill-box;transform-origin:50% 60%;animation:jig .5s ease-out}@keyframes jig{25%{transform:translateY(-14px) rotate(-3deg) scale(1.08)}60%{transform:translateY(4px) rotate(3deg) scale(.97)}}
 .jig.on{animation:jig .6s ease-in-out infinite}
+#stage.dots{flex-direction:column}#stage.dots #s{height:auto;min-height:0}
+#dotbar{display:flex;flex:none;gap:7px;padding:8px 10px 10px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--top,#b8e6ff)}#dotbar::-webkit-scrollbar{display:none}
+#dotbar button{flex:none;width:68px;height:62px;min-width:0;min-height:0;padding:3px;border-radius:20px;background:#fff;border:3px solid #fff}
+#dotbar svg{width:100%;height:100%;pointer-events:none}#dotbar button[aria-pressed="true"]{background:#ffe680;border-color:#ffb52e}
+@media (orientation:landscape) and (max-height:520px){#stage.dots{flex-direction:row}#dotbar{flex-direction:column;overflow:hidden auto;padding:8px}#stage.dots~#desc{left:100px}}
+.cursor{pointer-events:none}.cursor.wait circle{transform-box:fill-box;transform-origin:center;animation:beat .9s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.cursor.wait circle{animation:none}}
 #play{position:absolute;left:12px;bottom:12px;z-index:2;width:68px;height:68px;min-width:0;min-height:0;padding:0;display:grid;place-items:center;background:#ffe14d;border:5px solid #fff;border-radius:50%;box-shadow:0 4px 0 #0003,0 0 0 3px #ffb52e}
 #play svg{width:38px;height:38px;pointer-events:none}#play .b{display:none}#play.on .a{display:none}#play.on .b{display:block}
 #play.ready{animation:beat .9s ease-in-out infinite}
@@ -196,24 +203,24 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 <body>
 <div id="hello">
 <div class="heart">♥</div>
-<p><b id="love"></b>Have fun playing!</p>
-<form id="nameForm" autocomplete="off"><input id="nameIn" maxlength="10" placeholder="Your name" aria-label="Your name" enterkeyhint="done"><button>Save and play</button></form>
-<button id="go">Let’s play!</button>
-<button id="rename">Change name</button>
+<p><b id="love"></b>재밌게 놀아요!</p>
+<form id="nameForm" autocomplete="off"><input id="nameIn" maxlength="10" placeholder="이름" aria-label="이름" enterkeyhint="done"><button>저장하고 놀기</button></form>
+<button id="go">놀러 가기!</button>
+<button id="rename">이름 바꾸기</button>
 </div>
 <div id="home">
-<button id="bgm" aria-label="Music" aria-pressed="true">♫</button>
-<button id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l8-7v22l-8-7H4z"/><path class="on" d="M23 11q5 5 0 10"/><path class="off" d="M22 12l8 8M30 12l-8 8"/></svg></button>
-<h1>What shall we play?</h1>
-<button data-m="trace"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M12 78C34 30 52 104 74 62S108 44 108 30" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M12 78C34 30 52 104 74 62S108 44 108 30" fill="none" stroke="#ff8a65" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/><circle cx="30" cy="34" r="24" fill="#ffd54f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d4a63"/><circle cx="23.5" cy="27.5" r="1.3" fill="#fff"/><circle cx="38" cy="29" r="4" fill="#4d4a63"/><circle cx="39.5" cy="27.5" r="1.3" fill="#fff"/><path d="M24 38q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="4" fill="#ff9aa8"/><circle cx="43" cy="38" r="4" fill="#ff9aa8"/><path d="M98 8l5 11 12 2-9 8 2 12-10-6-11 6 3-12-9-8 12-2z" fill="#ff80ab" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b>Trace Lines</b></button>
-<button data-m="dots"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M60 10L104 82H16z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-dasharray="1 17" stroke-linecap="round"/><path d="M16 82L60 10l44 72" fill="none" stroke="#26a69a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ffd54f" stroke="#fff" stroke-width="4"><circle cx="60" cy="14" r="12"/><circle cx="18" cy="80" r="12"/><circle cx="102" cy="80" r="12"/></g><circle cx="52" cy="56" r="4" fill="#4d4a63"/><circle cx="68" cy="56" r="4" fill="#4d4a63"/><path d="M54 66q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/></svg><b>Connect Shapes</b></button>
-<button data-m="draw"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M10 82q14-18 28 0t28 0 28 0 18-6" fill="none" stroke="#7c6cf2" stroke-width="8" stroke-linecap="round"/><g transform="rotate(32 60 44)"><path d="M46 20L56 1q4-5 8 0l10 19z" fill="#ff7043" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="40" y="18" width="40" height="58" rx="12" fill="#ff8a65" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="40" y="30" width="40" height="32" fill="#fff3e0"/><circle cx="52" cy="39" r="4" fill="#4d4a63"/><circle cx="53.5" cy="37.5" r="1.3" fill="#fff"/><circle cx="68" cy="39" r="4" fill="#4d4a63"/><circle cx="69.5" cy="37.5" r="1.3" fill="#fff"/><path d="M54 48q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="48" r="4" fill="#ff9aa8"/><circle cx="73" cy="48" r="4" fill="#ff9aa8"/></g></svg><b>Free Drawing</b></button>
-<button data-m="color"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M58 8C22 8 8 34 10 52s20 40 46 36c12-2 4-16 14-20s40 4 40-24S88 8 58 8z" fill="#ffe0b2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="36" r="10" fill="#ff5c6c"/><circle cx="56" cy="24" r="10" fill="#ffca28"/><circle cx="82" cy="28" r="10" fill="#66bb6a"/><circle cx="94" cy="50" r="10" fill="#42a5f5"/><circle cx="31" cy="64" r="10" fill="#ab7df6"/><circle cx="54" cy="49" r="4" fill="#4d4a63"/><circle cx="55.5" cy="47.5" r="1.3" fill="#fff"/><circle cx="70" cy="49" r="4" fill="#4d4a63"/><circle cx="71.5" cy="47.5" r="1.3" fill="#fff"/><path d="M56 58q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="58" r="4" fill="#ff9aa8"/><circle cx="75" cy="58" r="4" fill="#ff9aa8"/></svg><b>Coloring</b></button>
+<button id="bgm" aria-label="노래" aria-pressed="true">♫</button>
+<button id="snd" aria-label="소리" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l8-7v22l-8-7H4z"/><path class="on" d="M23 11q5 5 0 10"/><path class="off" d="M22 12l8 8M30 12l-8 8"/></svg></button>
+<h1>무엇을 하고 놀까요?</h1>
+<button data-m="trace"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M12 78C34 30 52 104 74 62S108 44 108 30" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><path d="M12 78C34 30 52 104 74 62S108 44 108 30" fill="none" stroke="#ff8a65" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/><circle cx="30" cy="34" r="24" fill="#ffd54f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="22" cy="29" r="4" fill="#4d4a63"/><circle cx="23.5" cy="27.5" r="1.3" fill="#fff"/><circle cx="38" cy="29" r="4" fill="#4d4a63"/><circle cx="39.5" cy="27.5" r="1.3" fill="#fff"/><path d="M24 38q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="38" r="4" fill="#ff9aa8"/><circle cx="43" cy="38" r="4" fill="#ff9aa8"/><path d="M98 8l5 11 12 2-9 8 2 12-10-6-11 6 3-12-9-8 12-2z" fill="#ff80ab" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg><b>선긋기</b></button>
+<button data-m="dots"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M60 10L104 82H16z" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-dasharray="1 17" stroke-linecap="round"/><path d="M16 82L60 10l44 72" fill="none" stroke="#26a69a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ffd54f" stroke="#fff" stroke-width="4"><circle cx="60" cy="14" r="12"/><circle cx="18" cy="80" r="12"/><circle cx="102" cy="80" r="12"/></g><circle cx="52" cy="56" r="4" fill="#4d4a63"/><circle cx="68" cy="56" r="4" fill="#4d4a63"/><path d="M54 66q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/></svg><b>도형 잇기</b></button>
+<button data-m="draw"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M10 82q14-18 28 0t28 0 28 0 18-6" fill="none" stroke="#7c6cf2" stroke-width="8" stroke-linecap="round"/><g transform="rotate(32 60 44)"><path d="M46 20L56 1q4-5 8 0l10 19z" fill="#ff7043" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="40" y="18" width="40" height="58" rx="12" fill="#ff8a65" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><rect x="40" y="30" width="40" height="32" fill="#fff3e0"/><circle cx="52" cy="39" r="4" fill="#4d4a63"/><circle cx="53.5" cy="37.5" r="1.3" fill="#fff"/><circle cx="68" cy="39" r="4" fill="#4d4a63"/><circle cx="69.5" cy="37.5" r="1.3" fill="#fff"/><path d="M54 48q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/><circle cx="47" cy="48" r="4" fill="#ff9aa8"/><circle cx="73" cy="48" r="4" fill="#ff9aa8"/></g></svg><b>자유 그리기</b></button>
+<button data-m="color"><svg viewBox="0 0 120 96" aria-hidden="true"><path d="M58 8C22 8 8 34 10 52s20 40 46 36c12-2 4-16 14-20s40 4 40-24S88 8 58 8z" fill="#ffe0b2" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="36" r="10" fill="#ff5c6c"/><circle cx="56" cy="24" r="10" fill="#ffca28"/><circle cx="82" cy="28" r="10" fill="#66bb6a"/><circle cx="94" cy="50" r="10" fill="#42a5f5"/><circle cx="31" cy="64" r="10" fill="#ab7df6"/><circle cx="54" cy="49" r="4" fill="#4d4a63"/><circle cx="55.5" cy="47.5" r="1.3" fill="#fff"/><circle cx="70" cy="49" r="4" fill="#4d4a63"/><circle cx="71.5" cy="47.5" r="1.3" fill="#fff"/><path d="M56 58q6 6 12 0" fill="none" stroke="#4d4a63" stroke-width="3" stroke-linecap="round"/><circle cx="49" cy="58" r="4" fill="#ff9aa8"/><circle cx="75" cy="58" r="4" fill="#ff9aa8"/></svg><b>색칠하기</b></button>
 </div>
 <div id="cats" hidden></div>
 <header><div id="title"></div></header>
 <div id="msg" aria-live="polite"></div>
-<div id="stage"><svg id="s"></svg><div id="side" hidden></div><button id="play" aria-label="Play" hidden><svg viewBox="0 0 38 38" aria-hidden="true"><path class="a" d="M12 7L31 19 12 31z" fill="#ff7043" stroke="#ff7043" stroke-width="5" stroke-linejoin="round"/><rect class="b" x="9" y="9" width="20" height="20" rx="5" fill="#ff7043"/></svg></button></div>
+<div id="stage"><div id="dotbar" hidden></div><svg id="s"></svg><div id="side" hidden></div><button id="play" aria-label="재생" hidden><svg viewBox="0 0 38 38" aria-hidden="true"><path class="a" d="M12 7L31 19 12 31z" fill="#ff7043" stroke="#ff7043" stroke-width="5" stroke-linejoin="round"/><rect class="b" x="9" y="9" width="20" height="20" rx="5" fill="#ff7043"/></svg></button></div>
 <svg width="0" height="0" style="position:absolute;flex:none" aria-hidden="true"><linearGradient id="rbi" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="48" y2="56"><stop offset="0" stop-color="#ee7b72"/><stop offset=".35" stop-color="#f2d34f"/><stop offset=".65" stop-color="#7fbf6e"/><stop offset="1" stop-color="#7a8be0"/></linearGradient></svg>
 <div id="cheer" aria-hidden="true"></div>
 <input id="file" type="file" accept="image/*" hidden>
@@ -221,25 +228,36 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 <div id="dock">
 <div id="pop" hidden><div id="tools"></div><div id="colors"></div><div id="sizes"></div><div id="shapes"></div><div id="stamps"></div><div id="pics"></div><div id="photos"></div></div>
 <footer>
-<button id="back" aria-label="Home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16L16 5l12 11M8 14v13h16V14M14 27v-7h4v7"/></svg></button>
-<button id="dTool" aria-label="Tools"></button>
-<button id="dColor" aria-label="Colors"><i></i></button>
-<button id="dSize" aria-label="Thickness"><i></i></button>
-<button id="dShape" aria-label="Shapes"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"/><rect x="14" y="14" width="14" height="14" rx="3"/></svg></button>
-<button id="dStamp" aria-label="Stickers"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M28 16A12 12 0 1 0 16 28zM28 16q-12 0-12 12"/><path d="M11 13h.1M19 13h.1" stroke-width="4"/></svg></button>
-<button id="again" aria-label="Start over"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-4-8M23 2v7h-7"/></svg></button>
-<button id="dPic" aria-label="Pictures"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="18" r="11"/><path d="M8 9l3-7 5 5 5-5 3 7M12 17h.1M20 17h.1M12 22q4 3 8 0"/></svg></button>
-<button id="next" aria-label="Next"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5l11 11-11 11"/></svg></button>
-<button id="dPhoto" aria-label="My photos"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 10h6l3-4h8l3 4h6v16H3z"/><circle cx="16" cy="18" r="5"/></svg></button>
-<button id="prev" aria-label="Previous"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 5L9 16l11 11"/></svg></button>
+<button id="back" aria-label="처음으로"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16L16 5l12 11M8 14v13h16V14M14 27v-7h4v7"/></svg></button>
+<button id="dTool" aria-label="도구"></button>
+<button id="dColor" aria-label="색"><i></i></button>
+<button id="dSize" aria-label="굵기"><i></i></button>
+<button id="dShape" aria-label="도형"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"/><rect x="14" y="14" width="14" height="14" rx="3"/></svg></button>
+<button id="dStamp" aria-label="스티커"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M28 16A12 12 0 1 0 16 28zM28 16q-12 0-12 12"/><path d="M11 13h.1M19 13h.1" stroke-width="4"/></svg></button>
+<button id="again" aria-label="다시 하기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-4-8M23 2v7h-7"/></svg></button>
+<button id="dPic" aria-label="그림 고르기"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="16" cy="18" r="11"/><path d="M8 9l3-7 5 5 5-5 3 7M12 17h.1M20 17h.1M12 22q4 3 8 0"/></svg></button>
+<button id="next" aria-label="다음"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5l11 11-11 11"/></svg></button>
+<button id="dPhoto" aria-label="내 사진"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 10h6l3-4h8l3 4h6v16H3z"/><circle cx="16" cy="18" r="5"/></svg></button>
+<button id="prev" aria-label="이전"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 5L9 16l11 11"/></svg></button>
 </footer>
 </div>
 <script>
 const S=document.getElementById('s'),msg=document.getElementById('msg');
-const NAMES=['Easy path','Wiggly path','Adventure path','Find the pairs'];
+const NAMES=['산책길','꼬불꼬불 길','모험길','짝꿍 찾기'];
 const COL=['#e8958a','#7fb2d9','#8fbf6e','#c3a0dc'];
 let mode='trace',pic=Math.random()*5|0,level=0,W,H,lanes=[],links=[],active=null,sound=true,ac;
 
+// Names are kept in English inside the code (the same as en.html) and shown in Korean
+const KO={'Little Red Riding Hood':'빨간 모자','The Little Mermaid':'인어 공주','The Frog Prince':'개구리 왕자','Puss in Boots':'장화 신은 고양이','The Tiger Who Loved Rice Cakes':'떡 좋아하는 호랑이','The Tortoise and the Hare':'토끼와 거북이','Little Pig':'아기 돼지','Moon Rabbit':'달 토끼','The Lucky Swallow':'흥부네 제비','Gingerbread House':'과자 집','Baby Swan':'아기 백조','Little Dragon':'꼬마 용',
+Triangle:'세모',Square:'네모',Circle:'동그라미',Diamond:'마름모',House:'집','Ice cream':'아이스크림',Pentagon:'오각형',Turtle:'거북이',Car:'자동차',Hexagon:'육각형',Star:'별',Boat:'배',Fish:'물고기',Crown:'왕관',Tree:'나무',Butterfly:'나비',Heart:'하트',Umbrella:'우산',Cat:'고양이',Mushroom:'버섯',Whale:'고래',Rocket:'로켓',Dinosaur:'공룡',
+Bus:'버스',Truck:'트럭',Train:'기차',Airplane:'비행기',Helicopter:'헬리콥터',Submarine:'잠수함','T-Rex':'티라노사우루스',Stegosaurus:'스테고사우루스',Triceratops:'트리케라톱스',Duck:'오리',
+Puppy:'강아지',Chick:'병아리',Rabbit:'토끼',Tiger:'호랑이',Sheep:'양',Bear:'곰',
+Crayon:'크레용',Marker:'사인펜',Paintbrush:'물감붓',Dots:'점점이',Highlighter:'형광펜',Neon:'네온',Mirror:'거울',Sparkles:'반짝이','Flower stamp':'꽃도장',Spray:'스프레이','Paint bucket':'페인트',Eraser:'지우개','Straight line':'직선',Curve:'곡선','Dotted line':'점선',
+Red:'빨강',Orange:'주황',Yellow:'노랑',Green:'초록',Blue:'파랑',Purple:'보라',Pink:'분홍','Sky blue':'하늘색',Lime:'연두',Brown:'갈색',Black:'검정',White:'흰색',Rainbow:'무지개'};
+const ko=k=>KO[k]||k;
+// Endings that depend on the last sound of a word: 별이에요 / 나무예요, 지훈아 / 지우야
+const hangul=w=>/[가-힣]$/.test(w),closed=w=>hangul(w)&&(w.charCodeAt(w.length-1)-44032)%28>0;
+const call=n=>hangul(n)?n+(closed(n)?'아':'야'):n;
 const $=i=>document.getElementById(i),pop=$('pop'),home=$('home');
 const el=(tag,a,parent=S)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);parent.appendChild(e);return e};
 
@@ -408,7 +426,7 @@ let pages=0;
 function setLevel(i){cat=i;pages=0;deck=[];[...document.getElementById('cats').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
 // After three finished pages, move up one level
 function levelUp(){if(mode==='trace'&&cat<4&&++pages>=3)setLevel(cat+1)}
-const CATS=['Level 1','Level 2','Level 3','Level 4','Level 5','Find the pairs'];
+const CATS=['1단계','2단계','3단계','4단계','5단계','짝꿍 찾기'];
 let cat=0;
 const route=i=>u=>{const [a,b]=LEVELS[cat][order[i]](u);return [a,b*flips[i]]};
 function path(f,x0,x1,y,amp){
@@ -436,17 +454,17 @@ function build(){
  if(mode==='color'){picG=el('g',{id:'pic'});inner=el('g',{},picG)}
  const lh=H*.94/3,size=Math.max(40,Math.min(lh*.72,W*.17,110)),y0=i=>H*.03+lh*(i+.5);
  if(mode==='draw'){
-  msg.textContent='Draw anything you like';
+  msg.textContent='마음껏 그려 보아요';
  }else if(mode==='dots'){
-  msg.textContent='Draw along the dotted line';
+  msg.textContent='점선을 따라 그려요';
   dotBoard();
  }else if(mode==='color'&&photo){
   msg.textContent='';
  }else if(mode==='color'){
-  msg.textContent='Brush on some color';
+  msg.textContent='쓱쓱 색칠해요';
   coloring();
  }else if(cat<5){
-  msg.textContent='Draw a path to your friend';
+  msg.textContent='친구에게 가는 길을 그려요';
   const n=cat===4?2:3,span=[...Array(n).keys()].map(i=>{let a=9,b=-9;for(let k=0;k<=200;k++){const v=route(i)(k/200)[1];a=Math.min(a,v);b=Math.max(b,v)}return [a,b]});
   const weight=span.map(([a,b])=>.7+(b-a)/2),sum=weight.reduce((p,q)=>p+q),x0=size*1.25+6,x1=W-x0,free=H*.96-n*size*1.2;
   let top=H*.02;
@@ -461,7 +479,7 @@ function build(){
    lanes.push({pts,start,a,b,size,at:0,seen:new Uint8Array(pts.length),count:0,done:false});
   }
  }else{
-  msg.textContent='Connect the matching friends';
+  msg.textContent='똑같은 친구끼리 이어요';
   const order=[[1,2,0],[2,0,1]][Math.random()*2|0];
   pairG=el('g',{'pointer-events':'none'});helpPairs();
   for(let side=0;side<2;side++)for(let i=0;i<3;i++){
@@ -582,10 +600,10 @@ function loadPhoto(file){
   const k=Math.min(1,600/Math.max(img.width,img.height)),cv=document.createElement('canvas');
   cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-  msg.textContent='Making your picture…';
+  msg.textContent='그림을 만드는 중이에요…';
   setTimeout(()=>{const line=outline(cv);
   photo={w:cv.width,h:cv.height,url:cv.toDataURL('image/jpeg',.85),canvas:line,line:line.toDataURL()};document.getElementById('pop').hidden=true;build()},60);
- };img.onerror=()=>msg.textContent='Please choose another photo';img.src=rd.result};
+ };img.onerror=()=>msg.textContent='다른 사진을 골라 주세요';img.src=rd.result};
  rd.readAsDataURL(file);
 }
 let dotPic=0,dot=null,dragging=null;
@@ -596,49 +614,87 @@ const Ln=(c,w,d)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" 
 const im=(src,x,y,s)=>`<image href="${src}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`;
 const wheel=x=>C('#4d5b6a',x,52,24)+C('#dfe6ee',x,52,10);
 const DOTS=[
- {name:'Triangle',pts:[[0,-.85],[.95,.75],[-.95,.75]],say:'Yum! It turned into pizza!',move:'m-sway',fill:'#ffd766',edge:'#e9a23b',
+ {name:'Triangle',pts:[[0,-.85],[.95,.75],[-.95,.75]],say:'냠냠! 맛있는 피자가 됐어요!',move:'m-sway',fill:'#ffd766',edge:'#e9a23b',
   art:()=>Pa('#d98a3d','M-95 75L-83 54H83L95 75z')+C('#e8604c',0,-25,13)+C('#e8604c',-28,25,15)+C('#e8604c',28,18,14)+C('#6fb05c',4,38,6)+C('#6fb05c',-8,4,5)+fc(0,4,1.6)},
- {name:'Square',pts:[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]],say:'Surprise! It is a present!',move:'m-beat',fill:'#7fc4f0',edge:'#3f8fd0',
+ {name:'Square',pts:[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]],say:'짜잔! 선물 상자예요!',move:'m-beat',fill:'#7fc4f0',edge:'#3f8fd0',
   art:()=>Pa('#ff7f9f','M-14-80H14V80H-14zM-80-14H80V14H-80z')+Pa('#ff5f86','M0-80Q-60-130-52-82Q-40-66 0-80zM0-80Q60-130 52-82Q40-66 0-80z')+C('#ffd1dd',0,-80,12)},
- {name:'Circle',pts:around(10),say:'Good morning, sunshine!',move:'m-beat',fill:'#ffd43d',edge:'#ffb02e',
+ {name:'Circle',pts:around(10),say:'안녕, 햇님! 좋은 아침이에요!',move:'m-beat',fill:'#ffd43d',edge:'#ffb02e',
   under:()=>`<g class="m-turn">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M-11-108L0-138 11-108z" fill="#ffb02e"/>`).join('')}</g>`,art:()=>C('#ffab7a',-52,18,13)+C('#ffab7a',52,18,13)+fc(0,0,3)},
- {name:'Diamond',pts:[[0,-1],[.75,0],[0,1],[-.75,0]],say:'Whoosh! It is a flying kite!',move:'m-float',fill:'#ff9fb8',edge:'#e85f86',
+ {name:'Diamond',pts:[[0,-1],[.75,0],[0,1],[-.75,0]],say:'휘이잉! 연이 하늘을 날아요!',move:'m-float',fill:'#ff9fb8',edge:'#e85f86',
   under:()=>Ln('#8a9aab',4,'M0 98q30 22 0 44t0 40')+Pa('#7fc4f0','M12 122l-16-9v18zM12 122l16-9v18z')+Pa('#ffd43d','M-6 160l-16-9v18zM-6 160l16-9v18z'),art:()=>Pa('#ffd43d','M0-94L70 0H0z')+Pa('#8fd0b4','M0 94L-70 0H0z')+fc(0,0,2)},
- {name:'House',pts:[[0,-1],[.9,-.2],[.65,-.2],[.65,.85],[-.65,.85],[-.65,-.2],[-.9,-.2]],say:'The lights are on! Who is home?',move:'m-beat',inside:true,fill:'#ffe9c2',edge:'#c9744a',
+ {name:'House',pts:[[0,-1],[.9,-.2],[.65,-.2],[.65,.85],[-.65,.85],[-.65,-.2],[-.9,-.2]],say:'불이 켜졌어요! 누가 살까요?',move:'m-beat',inside:true,fill:'#ffe9c2',edge:'#c9744a',
   art:k=>Pa('#ee7b62','M0-97L86-22H-86z')+Pa('#a5663f','M-26 83V22q26-30 52 0V83z')+im(k,0,52,50)+`<g class="blink2">${C('#ffe14d',0,-52,15)}<rect x="-54" y="0" width="22" height="26" rx="4" fill="#ffe14d"/><rect x="32" y="0" width="22" height="26" rx="4" fill="#ffe14d"/></g>`},
- {name:'Ice cream',pts:[[0,1],[-.5,-.05],[-.7,-.45],[-.45,-.85],[0,-1],[.45,-.85],[.7,-.45],[.5,-.05]],say:'Brr! Sweet and cold!',move:'m-sway',fill:'#ffb3cf',edge:'#e87fa8',
+ {name:'Ice cream',pts:[[0,1],[-.5,-.05],[-.7,-.45],[-.45,-.85],[0,-1],[.45,-.85],[.7,-.45],[.5,-.05]],say:'앗 차가워! 달콤해요!',move:'m-sway',fill:'#ffb3cf',edge:'#e87fa8',
   art:()=>Pa('#e9b46a','M0 97L-48-5H48z')+Ln('#c98c43',4,'M-34 24L14 66M34 24L-14 66M-10-2L26 40M10-2L-26 40')+Ln('#fff',6,'M-30-72l8 6M8-84l8-5M36-60l-6 8M-46-38l9-2')+C('#e8403f',0,-98,13)+fc(0,-42,2)},
- {name:'Pentagon',pts:around(5),say:'Hello, little turtle!',move:'m-walk',fill:'#8fca6a',edge:'#5d9a45',
+ {name:'Pentagon',pts:around(5),say:'엉금엉금! 안녕, 거북아!',move:'m-walk',fill:'#8fca6a',edge:'#5d9a45',
   under:()=>C('#b9dd8c',0,-112,26)+Ov('#b9dd8c',-88,18,20,15)+Ov('#b9dd8c',88,18,20,15)+Ov('#b9dd8c',-62,88,18,15)+Ov('#b9dd8c',62,88,18,15)+C('#44505c',-9,-118,4)+C('#44505c',9,-118,4),art:()=>Pa('#6fb04e','M0-42L40-13 25 34H-25L-40-13z')+Ln('#6fb04e',6,'M0-42V-92M40-13L86-30M25 34L54 74M-25 34L-54 74M-40-13L-86-30')+fc(0,2,1.7)},
- {name:'Car',pts:[[-1,.5],[-1,0],[-.6,-.05],[-.35,-.55],[.35,-.55],[.6,-.05],[1,.1],[1,.5]],say:'Beep beep! Off we go!',move:'m-drive',inside:true,fill:'#ff8a65',edge:'#d95c3c',
+ {name:'Car',pts:[[-1,.5],[-1,0],[-.6,-.05],[-.35,-.55],[.35,-.55],[.6,-.05],[1,.1],[1,.5]],say:'빵빵! 출발해요!',move:'m-drive',inside:true,fill:'#ff8a65',edge:'#d95c3c',
   art:k=>Pa('#d8f1ff','M-50-6L-30-46H-5V-6zM5-6V-46H30L50-6z')+im(k,-24,-22,34)+C('#ffe14d',90,22,8)+wheel(-52)+wheel(54)},
- {name:'Hexagon',pts:around(6),say:'Buzz! A honeycomb for the bee!',move:'m-beat',fill:'#ffc53d',edge:'#e0931f',
+ {name:'Hexagon',pts:around(6),say:'윙윙! 꿀벌네 벌집이에요!',move:'m-beat',fill:'#ffc53d',edge:'#e0931f',
   art:()=>[[-30,-34],[30,-34],[-58,16],[0,16],[58,16],[-30,62],[30,62]].map(([x,y])=>Pa('#f2a520',`M${x} ${y-22}l19 11v22l-19 11-19-11v-22z`)).join('')+`<g class="m-bee">${Ov('#eaf6ff',-10,-26,12,18)+Ov('#eaf6ff',10,-26,12,18)+Ov('#ffe14d',0,0,30,21)+Ln('#4d4a3a',7,'M-8-17V17M8-18V18')+C('#44505c',-20,-4,3.5)}</g>`},
- {name:'Star',pts:around(10,i=>i%2?.45:1),say:'Twinkle, twinkle, little star!',move:'m-spin',fill:'#ffe14d',edge:'#f5b21f',art:()=>C('#ffb38a',-28,14,8)+C('#ffb38a',28,14,8)+fc(0,2,2)},
- {name:'Boat',pts:[[-.05,-1],[.65,.3],[1,.3],[.6,.9],[-.6,.9],[-1,.3],[-.05,.3]],say:'Ahoy! Let us sail away!',move:'m-sail',fill:'#fff6df',edge:'#4c93d6',
+ {name:'Star',pts:around(10,i=>i%2?.45:1),say:'반짝반짝 작은 별!',move:'m-spin',fill:'#ffe14d',edge:'#f5b21f',art:()=>C('#ffb38a',-28,14,8)+C('#ffb38a',28,14,8)+fc(0,2,2)},
+ {name:'Boat',pts:[[-.05,-1],[.65,.3],[1,.3],[.6,.9],[-.6,.9],[-1,.3],[-.05,.3]],say:'뿌우! 배를 타고 떠나요!',move:'m-sail',fill:'#fff6df',edge:'#4c93d6',
   art:()=>Pa('#ee6f62','M-96 32H96L58 88H-58z')+Pa('#7fc4f0','M-3-88L24-36H-3zM-3-10L50 14 58 28H-3z')+fc(0,62,1.7)+Ln('#7fd0ee',9,'M-120 98q15-14 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0')},
- {name:'Fish',pts:[[-1,0],[-.55,-.45],[0,-.6],[.5,-.2],[1,-.6],[1,.6],[.5,.2],[0,.6],[-.55,.45]],say:'Splash! Swim, little fish!',move:'m-swim',fill:'#ffab5e',edge:'#e8793a',
+ {name:'Fish',pts:[[-1,0],[-.55,-.45],[0,-.6],[.5,-.2],[1,-.6],[1,.6],[.5,.2],[0,.6],[-.55,.45]],say:'첨벙첨벙! 헤엄쳐요!',move:'m-swim',fill:'#ffab5e',edge:'#e8793a',
   art:()=>Ln('#fff',9,'M-20-46q16 46 0 92M14-44q14 44 0 88')+C('#fff',-60,-10,13)+C('#44505c',-63,-9,7)+Ln('#a8472a',4,'M-84 12q10 8 20 0')+Pa('#ff8a4a','M-4 6q26 6 12 28-22-4-12-28z')+[[-118,-20,7],[-128,-46,10],[-112,-70,6]].map(([x,y,r])=>`<circle class="bub" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4"/>`).join('')},
- {name:'Crown',pts:[[-.85,.7],[-1,-.5],[-.45,0],[0,-.85],[.45,0],[1,-.5],[.85,.7]],say:'You are the king! You are the queen!',move:'m-beat',fill:'#ffd43d',edge:'#e0a01f',
+ {name:'Crown',pts:[[-.85,.7],[-1,-.5],[-.45,0],[0,-.85],[.45,0],[1,-.5],[.85,.7]],say:'나는 임금님! 나는 여왕님!',move:'m-beat',fill:'#ffd43d',edge:'#e0a01f',
   art:()=>Pa('#ffb52e','M-87 46H87L85 70H-85z')+C('#ee6f9a',0,-85,12)+C('#62b6ee',-100,-50,11)+C('#62b6ee',100,-50,11)+C('#ee6f9a',0,58,8)+C('#62b6ee',-44,58,8)+C('#62b6ee',44,58,8)+fc(0,18,2)},
- {name:'Tree',pts:[[0,-1],[.55,-.4],[.25,-.4],[.85,.35],[.22,.35],[.22,1],[-.22,1],[-.22,.35],[-.85,.35],[-.25,-.4],[-.55,-.4]],say:'Look! Apples are growing!',move:'m-sway',fill:'#6cc07a',edge:'#3f9a55',
+ {name:'Tree',pts:[[0,-1],[.55,-.4],[.25,-.4],[.85,.35],[.22,.35],[.22,1],[-.22,1],[-.22,.35],[-.85,.35],[-.25,-.4],[-.55,-.4]],say:'우와! 사과가 열렸어요!',move:'m-sway',fill:'#6cc07a',edge:'#3f9a55',
   art:()=>Pa('#a8744c','M-20 36H20V98H-20z')+[[0,-64],[-22,-14],[24,-8],[-44,20],[6,18],[50,22]].map(([x,y],i)=>`<g class="grow" style="animation-delay:${.5+i*.25}s">${C('#ee5a4f',x,y,10)}</g>`).join('')+fc(0,2,1.5)},
- {name:'Butterfly',pts:[[0,-.35],[.6,-.9],[1,-.4],[.6,.1],[.8,.7],[.3,.85],[0,.35],[-.3,.85],[-.8,.7],[-.6,.1],[-1,-.4],[-.6,-.9]],say:'Flutter, flutter, butterfly!',move:'m-flap',fill:'#c79bf0',edge:'#8f5fd0',
+ {name:'Butterfly',pts:[[0,-.35],[.6,-.9],[1,-.4],[.6,.1],[.8,.7],[.3,.85],[0,.35],[-.3,.85],[-.8,.7],[-.6,.1],[-1,-.4],[-.6,-.9]],say:'나풀나풀! 나비가 날아요!',move:'m-flap',fill:'#c79bf0',edge:'#8f5fd0',
   art:()=>C('#ffd1ec',58,-44,18)+C('#ffd1ec',-58,-44,18)+C('#9fe0f5',46,48,13)+C('#9fe0f5',-46,48,13)+Ov('#6b4fa0',0,0,11,42)+Ln('#6b4fa0',5,'M-3-40Q-10-70-26-74M3-40Q10-70 26-74')+C('#6b4fa0',0,-38,15)+`<circle cx="-5" cy="-40" r="2.5" fill="#fff"/><circle cx="5" cy="-40" r="2.5" fill="#fff"/>`},
- {name:'Heart',pts:[[0,-.45],[.45,-.85],[.95,-.55],[.9,0],[.5,.45],[0,.9],[-.5,.45],[-.9,0],[-.95,-.55],[-.45,-.85]],say:'Boom boom! A happy heart!',move:'m-beat',fill:'#ff8fae',edge:'#ec5480',art:()=>C('#ffc2d2',-50,4,12)+C('#ffc2d2',50,4,12)+Ln('#ffd6e2',9,'M-66-42q4-16 18-20')+fc(0,-6,2.6)},
- {name:'Umbrella',pts:[[0,-.9],[.7,-.55],[1,.1],[-1,.1],[-.7,-.55]],say:'Pitter patter! No more rain!',move:'m-sway',fill:'#ff9a76',edge:'#e0653f',
+ {name:'Heart',pts:[[0,-.45],[.45,-.85],[.95,-.55],[.9,0],[.5,.45],[0,.9],[-.5,.45],[-.9,0],[-.95,-.55],[-.45,-.85]],say:'콩닥콩닥! 사랑해요!',move:'m-beat',fill:'#ff8fae',edge:'#ec5480',art:()=>C('#ffc2d2',-50,4,12)+C('#ffc2d2',50,4,12)+Ln('#ffd6e2',9,'M-66-42q4-16 18-20')+fc(0,-6,2.6)},
+ {name:'Umbrella',pts:[[0,-.9],[.7,-.55],[1,.1],[-1,.1],[-.7,-.55]],say:'주룩주룩! 비가 와도 괜찮아요!',move:'m-sway',fill:'#ff9a76',edge:'#e0653f',
   under:()=>Ln('#8d6e63',9,'M0 10V86q0 20 20 20t20-18'),art:()=>Pa('#ffd766','M0-88Q-40-40-36 8H36Q40-40 0-88z')+[[-80,40],[-50,70],[84,44],[58,76]].map(([x,y])=>`<path class="bub" d="M${x} ${y}q-9 13 0 17 9-4 0-17z" fill="#6fc3f0"/>`).join('')},
- {name:'Cat',pts:[[-.8,-.95],[-.35,-.6],[.35,-.6],[.8,-.95],[.9,.2],[.45,.8],[-.45,.8],[-.9,.2]],say:'Meow! Nice to meet you!',move:'m-sway',fill:'#ffc27a',edge:'#dd8f3d',
+ {name:'Cat',pts:[[-.8,-.95],[-.35,-.6],[.35,-.6],[.8,-.95],[.9,.2],[.45,.8],[-.45,.8],[-.9,.2]],say:'야옹! 만나서 반가워요!',move:'m-sway',fill:'#ffc27a',edge:'#dd8f3d',
   art:()=>Pa('#ff9fa8','M-70-76L-46-54-74-44zM70-76L46-54 74-44z')+Ln('#e8a050',8,'M-14-56v20M0-58v26M14-56v20')+Ln('#8a6a52',3.5,'M-50 16L-90 8M-50 26H-92M50 16L90 8M50 26H92')+Pa('#ff8a95','M-7 8H7L0 17z')+C('#44505c',-34,-6,8)+C('#44505c',34,-6,8)+C('#fff',-31,-9,3)+C('#fff',37,-9,3)+Ln('#44505c',4,'M0 18Q-8 32-20 24M0 18Q8 32 20 24')},
- {name:'Mushroom',pts:[[-1,.05],[-.7,-.6],[0,-.9],[.7,-.6],[1,.05],[.35,.05],[.35,.9],[-.35,.9],[-.35,.05]],say:'A tiny mushroom house!',move:'m-beat',fill:'#fff3dc',edge:'#d9534a',
+ {name:'Mushroom',pts:[[-1,.05],[-.7,-.6],[0,-.9],[.7,-.6],[1,.05],[.35,.05],[.35,.9],[-.35,.9],[-.35,.05]],say:'꼬마 친구네 버섯집이에요!',move:'m-beat',fill:'#fff3dc',edge:'#d9534a',
   art:()=>Pa('#ee6a5f','M-98 4L-69-58 0-88 69-58 98 4z')+C('#fff',-46,-26,14)+C('#fff',4,-56,13)+C('#fff',50,-24,15)+C('#fff',0,-12,9)+fc(0,46,2)},
- {name:'Whale',pts:[[-1,.15],[-.65,-.45],[.05,-.45],[.55,.05],[.65,-.45],[1,-.6],[.95,.2],[.5,.65],[-.6,.65]],say:'Splash! A big friendly whale!',move:'m-swim',fill:'#6fb6e8',edge:'#3c82bd',
+ {name:'Whale',pts:[[-1,.15],[-.65,-.45],[.05,-.45],[.55,.05],[.65,-.45],[1,-.6],[.95,.2],[.5,.65],[-.6,.65]],say:'푸우! 커다란 고래예요!',move:'m-swim',fill:'#6fb6e8',edge:'#3c82bd',
   under:()=>`<g class="bub">${Ln('#8fdcff',8,'M-34-50V-84M-34-84q-6-22-26-14M-34-84q6-22 26-14')}</g>`,art:()=>Pa('#d9f0ff','M-96 22Q-40 44 50 32L48 63H-58z')+C('#44505c',-54,-4,7)+C('#fff',-52,-7,2.5)+C('#ff9fb0',-34,12,8)+Ln('#2f5f88',4,'M-86 14q14 12 28 4')},
- {name:'Rocket',pts:[[0,-1],[.4,-.55],[.4,.3],[.8,.75],[.8,1],[.25,.75],[-.25,.75],[-.8,1],[-.8,.75],[-.4,.3],[-.4,-.55]],say:'Three, two, one, blast off!',move:'m-fly',inside:true,fill:'#f4f7fb',edge:'#5b7fc0',
+ {name:'Rocket',pts:[[0,-1],[.4,-.55],[.4,.3],[.8,.75],[.8,1],[.25,.75],[-.25,.75],[-.8,1],[-.8,.75],[-.4,.3],[-.4,-.55]],say:'셋, 둘, 하나, 발사!',move:'m-fly',inside:true,fill:'#f4f7fb',edge:'#5b7fc0',
   under:()=>`<g class="flame">${Pa('#ff9a3d','M-26 72Q-30 120 0 150Q30 120 26 72z')+Pa('#ffe14d','M-13 72Q-14 104 0 120Q14 104 13 72z')}</g>`,art:k=>Pa('#ee6a5f','M0-97L37-55H-37zM40 32L77 76V96L27 74zM-40 32L-77 76V96L-27 74z')+C('#5b7fc0',0,-18,29)+C('#cdeeff',0,-18,23)+im(k,0,-16,38)},
- {name:'Dinosaur',pts:[[-1,.35],[-.45,-.15],[.15,-.15],[.4,-.9],[.95,-.8],[.95,-.45],[.65,-.4],[.55,.3],[.5,.9],[-.45,.9],[-.5,.35]],say:'Roar! Hello, baby dinosaur!',move:'m-walk',fill:'#8fd0a4',edge:'#4f9a6c',
-  art:()=>Ov('#d8f2cf',8,42,30,30)+C('#6bb886',-24,2,8)+C('#6bb886',4,-2,6)+C('#6bb886',34,-28,6)+C('#44505c',66,-68,6)+C('#fff',68,-70,2)+C('#ff9fb0',56,-52,6)+Ln('#3f7d57',4,'M74-52q8 6 16 0')+Pa('#5fae7c','M-12 90V68H12V90z')}
+ {name:'Dinosaur',pts:[[-1,.35],[-.45,-.15],[.15,-.15],[.4,-.9],[.95,-.8],[.95,-.45],[.65,-.4],[.55,.3],[.5,.9],[-.45,.9],[-.5,.35]],say:'크앙! 안녕, 아기 공룡!',move:'m-walk',fill:'#8fd0a4',edge:'#4f9a6c',
+  art:()=>Ov('#d8f2cf',8,42,30,30)+C('#6bb886',-24,2,8)+C('#6bb886',4,-2,6)+C('#6bb886',34,-28,6)+C('#44505c',66,-68,6)+C('#fff',68,-70,2)+C('#ff9fb0',56,-52,6)+Ln('#3f7d57',4,'M74-52q8 6 16 0')+Pa('#5fae7c','M-12 90V68H12V90z')},
+ {name:'Bus',pts:[[-1,-.6],[.8,-.6],[1,-.1],[1,.5],[-1,.5]],say:'부릉부릉! 버스 타고 놀러 가요!',move:'m-drive',inside:true,fill:'#ffd043',edge:'#e09a1c',
+  art:k=>Pa('#fff3c4','M-97 12H97V26H-97z')+[-86,-42,2].map(x=>`<rect x="${x}" y="-46" width="36" height="40" rx="7" fill="#d8f1ff"/>`).join('')+Pa('#d8f1ff','M48-46H73L89-8H48z')+im(k,-68,-24,34)+im(k,20,-24,34)+C('#ff8a65',92,36,7)+wheel(-54)+wheel(56)},
+ {name:'Truck',pts:[[-1,-.5],[.25,-.5],[.25,-.3],[.65,-.3],[1,.1],[1,.5],[-1,.5]],say:'부르릉! 힘센 트럭이에요!',move:'m-drive',inside:true,fill:'#ff7f6b',edge:'#cf4f3e',
+  art:k=>Pa('#7fc4f0','M-96-46H21V30H-96z')+Pa('#fff','M-38-32l8 16 18 2-13 13 3 18-16-8-16 8 3-18-13-13 18-2z')+Pa('#d8f1ff','M34-20H61L84 8H34z')+im(k,52,-5,28)+C('#ffe14d',91,26,7)+wheel(-58)+wheel(58)},
+ {name:'Train',pts:[[-1,-.75],[-.2,-.75],[-.2,-.2],[.35,-.2],[.35,-.7],[.7,-.7],[.7,-.2],[1,.5],[-1,.5]],say:'칙칙폭폭! 기차가 나가신다!',move:'m-drive',inside:true,fill:'#6fb6e8',edge:'#3874b0',
+  under:()=>`<g class="bub">${C('#fff',52,-92,13)+C('#fff',34,-114,17)+C('#fff',6,-128,12)}</g>`,art:k=>Pa('#ee6a5f','M-97-72H-23V-56H-97z')+`<rect x="-84" y="-46" width="46" height="42" rx="8" fill="#d8f1ff"/>`+im(k,-61,-23,38)+Pa('#ffd43d','M37-67H68V-52H37z')+Pa('#ffd43d','M-16 0H74L79 13H-16z')+fc(36,24,1.3)+wheel(-62)+wheel(-4)+wheel(56)},
+ {name:'Airplane',pts:[[0,-1],[.2,-.3],[1,.2],[1,.45],[.2,.3],[.2,.65],[.45,.95],[-.45,.95],[-.2,.65],[-.2,.3],[-1,.45],[-1,.2],[-.2,-.3]],say:'슈웅! 하늘 높이 날아요!',move:'m-float',fill:'#f4f7fb',edge:'#5b8fd0',
+  art:()=>Pa('#7fc4f0','M0-92L13-46H-13z')+Pa('#ff8a7a','M97 22V41L72 37V7zM-97 22V41L-72 37V7z')+Pa('#ff8a7a','M14 66L37 92H-37L-14 66z')+C('#ffd43d',-44,16,7)+C('#ffd43d',44,16,7)+fc(0,-4,1.5)},
+ {name:'Helicopter',pts:[[-1,-.45],[-.35,-.15],[0,-.5],[.5,-.5],[.95,.05],[.75,.5],[-.15,.5],[-.45,.15],[-1,-.15]],say:'두두두두! 헬리콥터가 떴어요!',move:'m-float',inside:true,fill:'#8fd06f',edge:'#4f9a3d',
+  under:()=>Ln('#5a6b7d',7,'M25-50V-78M5 50V76M52 50V76M-24 78H84')+`<g class="m-flap">${Ln('#8a9aab',9,'M-62-80H112')}</g>`,art:k=>Pa('#d8f1ff','M32-42H47L84 2H32z')+im(k,50,-10,34)+C('#ffd43d',-8,2,15)+C('#ee6a5f',-92,-30,9)+Ln('#4f9a3d',5,'M-8 30H74')},
+ {name:'Submarine',pts:[[-1,.1],[-.7,-.3],[-.25,-.3],[-.25,-.75],[.25,-.75],[.25,-.3],[.7,-.3],[1,.1],[.7,.6],[-.7,.6]],say:'보글보글! 바닷속으로 출발!',move:'m-swim',inside:true,fill:'#ffd043',edge:'#d9951c',
+  under:()=>Ln('#8a9aab',8,'M0-75V-104H24')+`<g class="bub">${[[-118,-10,8],[-128,-38,11],[-114,-64,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4"/>`).join('')}</g>`,
+  art:k=>Pa('#ff8a65','M-22-72H22V-56H-22z')+[-48,4,56].map(x=>C('#d9951c',x,10,22)+C('#d8f1ff',x,10,17)).join('')+im(k,4,11,30)+Ln('#d9951c',5,'M-62 46H62')},
+ {name:'T-Rex',pts:[[-1,.3],[-.5,-.05],[0,-.35],[.1,-.95],[.85,-.9],[.9,-.5],[.4,-.35],[.45,.35],[.5,.95],[-.05,.95],[-.2,.5],[-.6,.45]],say:'크아앙! 나는 힘센 티라노예요!',move:'m-walk',fill:'#f2a25c',edge:'#c06f2b',
+  art:()=>Ov('#ffe0b8',22,30,17,38)+Pa('#d9813a','M-46-2l10 20 12-27zM-22-16l10 20 11-25zM4-38l0 22 11 0 0-22z')+C('#44505c',46,-72,6)+C('#fff',48,-74,2)+C('#ff9f8f',36,-52,7)+Ln('#8f4f1c',4,'M88-62L52-56')+Pa('#fff','M84-61l-5 10-5-8zM70-59l-5 10-5-8z')+Ln('#c06f2b',8,'M34-8L56 2 62-6')+Ln('#c06f2b',4,'M12 92v-8M24 93v-8M36 93v-8')},
+ {name:'Stegosaurus',pts:[[-1,.35],[-.85,.05],[-.5,.05],[-.3,-.6],[-.1,-.2],[.15,-.8],[.35,-.15],[.65,-.45],[.65,.1],[1,.4],[.55,.45],[.45,.95],[-.45,.95],[-.5,.45]],say:'쿵쿵! 뾰족한 내 등 좀 보세요!',move:'m-walk',fill:'#8ecb8a',edge:'#4c8f52',
+  art:()=>Pa('#ffb85c','M-46 0L-30-54-13-20zM-6-20L15-73 32-16zM38-16L61-38V4z')+Pa('#8ecb8a','M-46 4Q8-34 62 8L40 24H-40z')+Ov('#d8f2cf',0,62,30,20)+C('#5fae6c',-16,16,8)+C('#5fae6c',12,8,9)+C('#5fae6c',38,22,7)+C('#44505c',-78,18,5)+C('#ff9fb0',-64,28,6)+Ln('#3f7d47',4,'M-92 32q8 6 16 2')},
+ {name:'Triceratops',pts:[[-1,.35],[-.8,-.05],[-.95,-.65],[-.55,-.3],[-.3,-.8],[0,-.3],[.5,-.3],[1,.3],[.6,.3],[.55,.95],[-.35,.95],[-.45,.5]],say:'안녕! 나는 뿔이 세 개예요!',move:'m-walk',fill:'#8fb4ea',edge:'#4f74b8',
+  art:()=>Pa('#fff3d6','M-93-58L-62-34-78-12z')+Pa('#ffb38a','M-52-28L-30-72-6-28-16 14z')+Pa('#8fb4ea','M-78-4L-50-24-20 12-46 46-92 34z')+Pa('#fff3d6','M-92 20l-16-14 8 24z')+Ov('#dbe8fb',14,58,30,24)+C('#6a93d4',26,-4,9)+C('#6a93d4',50,12,7)+C('#44505c',-58,6,6)+C('#fff',-56,4,2)+C('#ff9fb0',-46,24,7)+Ln('#3d5c96',4,'M-86 34q12 8 24 2')},
+ {name:'Rabbit',pts:[[-.5,-1],[-.2,-.95],[-.12,-.25],[.12,-.25],[.2,-.95],[.5,-1],[.6,-.1],[.75,.35],[.4,.9],[-.4,.9],[-.75,.35],[-.6,-.1]],say:'깡충깡충! 안녕, 토끼야!',move:'m-beat',fill:'#ffffff',edge:'#e39ab4',
+  art:()=>Pa('#ffc2d4','M-42-88L-29-86-25-30-46-24zM42-88L29-86 25-30 46-24z')+C('#ffc2d4',-44,40,12)+C('#ffc2d4',44,40,12)+Pa('#ff8fae','M-8 28H8L0 38z')+C('#44505c',-28,14,8)+C('#44505c',28,14,8)+C('#fff',-25,11,3)+C('#fff',31,11,3)+Ln('#44505c',4,'M0 39Q-8 54-20 46M0 39Q8 54 20 46')},
+ {name:'Duck',pts:[[-1,-.1],[-.4,.1],[0,.05],[.05,-.6],[.35,-.95],[.7,-.7],[1,-.5],[.7,-.3],[.6,.35],[.3,.8],[-.55,.8]],say:'꽥꽥! 안녕, 아기 오리!',move:'m-swim',fill:'#ffe066',edge:'#e0a82a',
+  art:()=>Pa('#ff9a4a','M70-68L97-50 70-33z')+Pa('#ffcf3d','M-58 22Q-10 8 26 28Q6 66-36 56z')+C('#44505c',42,-64,7)+C('#fff',44,-67,2.5)+C('#ffab8a',36,-42,8)+Ln('#7fd0ee',9,'M-106 88q13-13 26 0t26 0 26 0 26 0 26 0 26 0 26 0')}
 ];
+// Shown along the top: basic shapes, things that go, dinosaurs, animals, everything else
+const BASIC=['Triangle','Square','Circle','Diamond','Pentagon','Hexagon','Star','Heart'];
+const ROW=[...BASIC,'Car','Bus','Truck','Train','Airplane','Helicopter','Rocket','Boat','Submarine','Dinosaur','T-Rex','Triceratops','Stegosaurus','Fish','Whale','Duck','Cat','Rabbit','Butterfly','Mushroom','House','Ice cream','Tree','Umbrella','Crown'];
+DOTS.sort((a,b)=>ROW.indexOf(a.name)-ROW.indexOf(b.name));
+DOTS.forEach((p,i)=>{
+ const b=document.createElement('button'),plain=BASIC.includes(p.name);b.setAttribute('aria-label',ko(p.name));
+ // Basic shapes show only their outline, so what they turn into stays a surprise
+ b.innerHTML=`<svg viewBox="-116 -116 232 232" aria-hidden="true"><path d="${line(p.pts.map(([x,y])=>[x*100,y*100]))}Z" fill="${p.fill}" stroke="${p.edge}" stroke-width="${plain?12:8}" stroke-linejoin="round"/>${plain?'':p.art('').replace(/<image[^>]*>/g,'').replace(/ class="[^"]*"/g,'')}</svg>`;
+ b.onclick=()=>{dotPic=i;$('cheer').innerHTML='';if(window.speechSynthesis)speechSynthesis.cancel();shuffle();build()};
+ $('dotbar').appendChild(b);
+});
+function markDot(){
+ const bar=$('dotbar');[...bar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===dotPic));
+ const b=bar.children[dotPic];bar.scrollTo({left:b.offsetLeft-bar.offsetLeft-(bar.clientWidth-b.offsetWidth)/2,top:b.offsetTop-bar.offsetTop-(bar.clientHeight-b.offsetHeight)/2});
+}
 function dotBoard(){
  const p=DOTS[dotPic],R=Math.min((W-90)/2,(H-Math.min(150,H*.3))/2),cy=H/2+16,off={'pointer-events':'none'};
  const pts=p.pts.map(([a,b])=>[W/2+a*R,cy+b*R]),d=line(pts)+'Z';
@@ -649,21 +705,21 @@ function dotBoard(){
  const edges=pts.map(([ax,ay],i)=>{const [bx,by]=pts[(i+1)%pts.length],n=Math.max(2,Math.ceil(Math.hypot(bx-ax,by-ay)/10));
   return {pts:Array.from({length:n+1},(_,k)=>[ax+(bx-ax)*k/n,ay+(by-ay)*k/n,false]),done:false}});
  const spots=pts.map(([x,y])=>({x,y,lit:false,c:el('circle',{cx:x,cy:y,r:10,fill:'#fff',stroke:'#a9b4c0','stroke-width':4},marks)}));
- // An animal friend stands on the first dot and walks along the line with the finger
- const size=Math.max(58,Math.min(100,R*.42)),walker=el('g',{class:'walker'},marks),src=ANIMALS[cast[0]][1];
- el('image',{href:src,x:-size/2,y:-size*.95,width:size,height:size},el('g',{class:'step'},walker));
+ // A round cursor waits on the first dot and then stays right under the finger
+ const size=Math.max(58,Math.min(100,R*.42)),walker=el('g',{class:'cursor wait'},marks),src=ANIMALS[cast[0]][1];
+ el('circle',{r:22,fill:inkColor(),stroke:'#fff','stroke-width':6},walker);
  dot={name:p.name,p,R,cy,src,size,walker,spots,tune:0,reach:Math.max(40,Math.min(60,R*.24)),slack:Math.max(20,Math.min(40,R*.14)),pts,edges,guide,hint,art,lineG,marks,done:false,path:null,d:'',x:0,y:0};
- walkTo(...pts[0]);
+ walkTo(...pts[0]);rest_();markDot();
 }
 const NOTES=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568];
-// The friend stays on the picture's outline, at the place closest to the finger
+// The cursor follows the finger exactly; when the finger lifts it waits at the closest place on the outline
 function walkTo(x,y){
  let best,min=1e9;
  for(const e of dot.edges)for(const q of e.pts){const d=Math.hypot(q[0]-x,q[1]-y);if(d<min){min=d;best=q}}
- if(min>dot.reach*2)return;
- if(dot.at&&Math.abs(best[0]-dot.at[0])>2)dot.turn=best[0]<dot.at[0]?-1:1;
- dot.at=best;dot.walker.style.transform=`translate(${best[0]}px,${best[1]}px) scaleX(${dot.turn||1})`;
+ if(min<=dot.reach*2||!dot.at)dot.at=best;
+ dot.walker.setAttribute('transform',`translate(${x} ${y})`);
 }
+function rest_(){dot.walker.setAttribute('transform',`translate(${dot.at[0]} ${dot.at[1]})`);dot.walker.setAttribute('class','cursor wait')}
 // Touching a dot lights it up like a star and plays the next note of the scale
 function lightDots(x,y){
  for(const s of dot.spots)if(!s.lit&&Math.hypot(s.x-x,s.y-y)<Math.max(26,dot.reach*.6)){
@@ -679,14 +735,14 @@ function guideHint(on){
  clearTimeout(hintTimer);dot.hint.style.display=on?'':'none';
  // Sparkle only the sides that still need a line
  if(on)dot.hint.setAttribute('d',dot.edges.filter(e=>!e.done).map(e=>line([e.pts[0],e.pts[e.pts.length-1]])).join(''));
- msg.textContent=on?'Follow the sparkly line':'Draw along the dotted line';
+ msg.textContent=on?'반짝이는 선을 따라가요':'점선을 따라 그려요';
  if(on)hintTimer=setTimeout(()=>{if(dot&&!dot.done)guideHint(false)},1800);
 }
 function dotStart(x,y){
  if(!dot||dot.done)return;
  dot.d=`M${x} ${y}`;dot.x=x;dot.y=y;
  dot.path=stroke(dot.d+'h.1',inkColor(),11);dot.lineG.appendChild(dot.path);
- dotCheck(x,y);walkTo(x,y);dot.walker.firstChild.classList.add('go');
+ dotCheck(x,y);walkTo(x,y);dot.walker.setAttribute('class','cursor');dot.walker.firstChild.setAttribute('fill',inkColor());
 }
 function dotMove(x,y){
  if(!dot||dot.done||!dot.path)return;
@@ -726,16 +782,16 @@ function finishDots(){
   const g=el('g',{transform:`translate(${Math.min(W-size*.6,W/2+R*.85)} ${Math.min(H-8,cy+R+size*.75)})`},dot.art);
   el('image',{href:src,x:-size/2,y:-size*.95,width:size,height:size},el('g',{class:'step go'},g));
  }
- const title=`It’s ${/^[aeiou]/i.test(dot.name)?'an':'a'} ${dot.name.toLowerCase()}!`,box=document.getElementById('desc');
+ const title=`${ko(dot.name)}${closed(ko(dot.name))?'이에요':'예요'}!`,box=document.getElementById('desc');
  box.innerHTML=`<b>${title}</b><span>${p.say}</span>`;box.style.top=S.getBoundingClientRect().top+14+'px';box.hidden=false;
- party(W/2,cy);cheer(true,`${title} ${p.say}`);msg.textContent='All done!';
+ party(W/2,cy);cheer(true,`${title} ${p.say}`);msg.textContent='완성!';
 }
 // Coloring pages, from easy to hard: big shapes first, then the storybook friends
 const PAGES=[
  ...[['Ice cream'],['Fish'],['Mushroom'],['Whale'],['Cat'],['Rocket'],['Car'],['Dinosaur'],['Butterfly'],['House'],['Pentagon','Turtle'],['Boat']].map(([n,as])=>{const p=DOTS.find(d=>d.name===n);
   return {name:as||n,move:p.move,say:p.say,w:4,art:((p.under?p.under():'')+`<path d="${line(p.pts.map(([a,b])=>[a*100,b*100]))}Z" fill="${p.fill}"/>`+p.art('')).replace(/<image[^>]*>/g,'').replace(/ class="[^"]*"/g,'')}}),
- ...[['m-walk','Hello! I am going to see Grandma!'],['m-swim','Splash! Swim with me!'],['m-jump','Ribbit ribbit! I am a prince!'],['m-walk','Meow! Look at my new boots!'],['m-sway','Roar! May I have a rice cake?'],['m-walk','Ready, set, go!'],
-  ['m-jump','Oink oink! Hello!'],['m-jump','Hop hop! Hello from the moon!'],['m-float','Tweet tweet! I can fly!'],['m-beat','Yum yum! A cookie house!'],['m-swim','Quack quack! I can swim!'],['m-float','Roar! I am a baby dragon!']]
+ ...[['m-walk','안녕! 할머니 댁에 가요!'],['m-swim','첨벙! 같이 헤엄쳐요!'],['m-jump','개굴개굴! 나는 왕자예요!'],['m-walk','야옹! 내 새 장화 어때요?'],['m-sway','어흥! 떡 하나 주세요!'],['m-walk','준비, 시작! 달려요!'],
+  ['m-jump','꿀꿀! 안녕하세요!'],['m-jump','깡충깡충! 달나라에서 왔어요!'],['m-float','지지배배! 나 날 수 있어요!'],['m-beat','냠냠! 과자로 만든 집이에요!'],['m-swim','꽥꽥! 나 헤엄칠 수 있어요!'],['m-float','크앙! 나는 꼬마 용이에요!']]
   .map(([move,say],i)=>({name:TALES[i][0],move,say,w:3,art:TALES[i][1]}))
 ];
 function coloring(){
@@ -811,7 +867,7 @@ function checkColored(){
 }
 function wake(){
  if(!picG||show)return;
- const p=photo?{name:'',move:photo.friend?'m-jump':'m-sway',say:photo.friend?'Hooray! Thank you for my colors!':'Wow! Your picture is dancing!'}:PAGES[pic],part=colored(),full=part>=.5;
+ const p=photo?{name:'',move:photo.friend?'m-jump':'m-sway',say:photo.friend?'야호! 예쁘게 칠해 줘서 고마워요!':'우와! 그림이 춤을 춰요!'}:PAGES[pic],part=colored(),full=part>=.5;
  clearTimeout(wakeT);woke=woke||part>=.8;
  // Colors outside the lines hide while the picture moves
  const m=el('mask',{id:'sil',maskUnits:'userSpaceOnUse',x:0,y:0,width:W,height:H},el('defs',{}));
@@ -820,8 +876,8 @@ function wake(){
  inner.setAttribute('mask','url(#sil)');
  picG.style.setProperty('--far',W+'px');picG.style.setProperty('--high',H+'px');picG.setAttribute('class','alive '+p.move);
  show={kind:'alive',mask:m.parentNode};$('play').className='on';
- const say=part<.03?'Color me, please!':p.say;
- if(p.name){const box=$('desc');box.innerHTML=`<b></b><span></span>`;box.firstChild.textContent=p.name;box.lastChild.textContent=say;box.style.top=S.getBoundingClientRect().top+14+'px';box.hidden=false}
+ const say=part<.03?'나를 색칠해 주세요!':p.say;
+ if(p.name){const box=$('desc');box.innerHTML=`<b></b><span></span>`;box.firstChild.textContent=ko(p.name);box.lastChild.textContent=say;box.style.top=S.getBoundingClientRect().top+14+'px';box.hidden=false}
  party((W-sideW())/2,H/2);chime([523,659,784,1047]);
  if(full)celebrate(say);else speak(say);
  show.timer=setTimeout(stopShow,p.move==='m-fly'||p.move==='m-drive'?10500:8000);
@@ -855,7 +911,7 @@ function notesOf(){
 }
 function playSong(){
  const list=notesOf();
- if(!list.length){speak('Draw something first!');return}
+ if(!list.length){speak('먼저 그림을 그려 주세요!');return}
  startMusic();
  const size=Math.max(54,Math.min(84,Math.min(W,H)*.15)),walker=el('g',{class:'walker','pointer-events':'none'});
  el('image',{href:ANIMALS[cast[0]][1],x:-size/2,y:-size*.95,width:size,height:size},el('g',{class:'step go'},walker));
@@ -878,7 +934,7 @@ function playSong(){
   // The whole drawing dances at the end
   if(out)[262,523,659,784,1047].forEach((f,k)=>note(f,t+k*.07,1.1,.6,'triangle',out));
   eachLeaf(paint,g=>jig(g,true));
-  celebrate('What a beautiful song! You made it!');me.timer=setTimeout(stopShow,3600);
+  celebrate('정말 예쁜 노래예요! 내가 만들었어요!');me.timer=setTimeout(stopShow,3600);
  };
  me.next=setTimeout(beat,350);
 }
@@ -887,10 +943,10 @@ $('play').onclick=()=>{pop.hidden=true;$('spectrum').hidden=true;if(show)stopSho
 // Talking stickers: [name, sound shape, what it says]; each sound is a list of [wave, from Hz, to Hz, seconds, pause]
 const pup=(n,a)=>Array(n).fill(a);
 const STICKERS=[
- ['Puppy',pup(2,['sawtooth',340,170,.13,.1]),'Woof woof!'],['Cat',[['sawtooth',480,900,.2,0],['sawtooth',900,420,.35,0]],'Meow!'],['Chick',pup(3,['sine',2300,3200,.08,.07]),'Cheep cheep!'],['Sheep',pup(6,['sawtooth',430,390,.07,.015]),'Baa baa!'],
- ['Tiger',[['sawtooth',110,190,.2,0],['sawtooth',190,70,.5,0]],'Roar!'],['Bear',[['sawtooth',120,80,.5,0]],'Grr! Hug me!'],['Rabbit',pup(2,['sine',350,950,.14,.08]),'Hop hop!'],['Dinosaur',[['sawtooth',80,160,.25,0],['sawtooth',160,50,.6,0]],'Rawr!'],
- ['Car',pup(2,['square',440,440,.16,.09]),'Beep beep!'],['Rocket',[['sawtooth',90,1100,.8,0]],'Blast off!'],['Boat',[['square',155,150,.55,0]],'Toot toot!'],['Whale',[['sine',300,700,.4,0],['sine',700,260,.5,0]],'Splash!'],
- ['Fish',pup(3,['sine',300,1000,.07,.07]),'Blub blub!'],['Butterfly',[['sine',1047,1175,.1,0],['sine',1319,1397,.1,0],['sine',1568,1760,.18,0]],'Flutter flutter!'],['Star',[['sine',1568,1568,.12,0],['sine',2093,2093,.12,0],['sine',2637,2637,.3,0]],'Twinkle twinkle!'],['Heart',pup(2,['sine',160,70,.14,.12]),'I love you!']
+ ['Puppy',pup(2,['sawtooth',340,170,.13,.1]),'멍멍!'],['Cat',[['sawtooth',480,900,.2,0],['sawtooth',900,420,.35,0]],'야옹!'],['Chick',pup(3,['sine',2300,3200,.08,.07]),'삐약삐약!'],['Sheep',pup(6,['sawtooth',430,390,.07,.015]),'메에에!'],
+ ['Tiger',[['sawtooth',110,190,.2,0],['sawtooth',190,70,.5,0]],'어흥!'],['Bear',[['sawtooth',120,80,.5,0]],'안아 주세요!'],['Rabbit',pup(2,['sine',350,950,.14,.08]),'깡충깡충!'],['Dinosaur',[['sawtooth',80,160,.25,0],['sawtooth',160,50,.6,0]],'크아앙!'],
+ ['Car',pup(2,['square',440,440,.16,.09]),'빵빵!'],['Rocket',[['sawtooth',90,1100,.8,0]],'슈우웅!'],['Boat',[['square',155,150,.55,0]],'뿌우!'],['Whale',[['sine',300,700,.4,0],['sine',700,260,.5,0]],'첨벙!'],
+ ['Fish',pup(3,['sine',300,1000,.07,.07]),'뻐끔뻐끔!'],['Butterfly',[['sine',1047,1175,.1,0],['sine',1319,1397,.1,0],['sine',1568,1760,.18,0]],'나풀나풀!'],['Star',[['sine',1568,1568,.12,0],['sine',2093,2093,.12,0],['sine',2637,2637,.3,0]],'반짝반짝!'],['Heart',pup(2,['sine',160,70,.14,.12]),'사랑해요!']
 ];
 const STICK={};
 for(const [n,fx,say] of STICKERS){
@@ -898,7 +954,7 @@ for(const [n,fx,say] of STICKERS){
  // Every sticker is drawn in a 100 x 100 box
  const art=a?`<image href="${a[1]}" x="-50" y="-50" width="100" height="100"/>`:`<g transform="scale(.42)">${((p.under?p.under():'')+`<path d="${line(p.pts.map(([u,v])=>[u*100,v*100]))}Z" fill="${p.fill}" stroke="${p.edge}" stroke-width="8" stroke-linejoin="round"/>`+p.art(p.inside?ANIMALS[6][1]:'')).replace(/ class="[^"]*"/g,'')}</g>`;
  STICK['s:'+n]={fx,say,art};
- const b=document.createElement('button');b.dataset.k='s:'+n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',false);b.innerHTML=`<svg viewBox="-54 -54 108 108" aria-hidden="true">${art}</svg>`;
+ const b=document.createElement('button');b.dataset.k='s:'+n;b.setAttribute('aria-label',ko(n));b.setAttribute('aria-pressed',false);b.innerHTML=`<svg viewBox="-54 -54 108 108" aria-hidden="true">${art}</svg>`;
  b.onclick=()=>{pickShape('s:'+n);sfx('s:'+n)};$('stamps').appendChild(b);
 }
 function sfx(k){
@@ -945,22 +1001,19 @@ function arrive(l){
  dance(l.a,l.b);party(...l.pts[l.pts.length-1]);cheer(lanes.every(q=>q.done));
 }
 let nextTimer;
-const PRAISE=['Great job!','Wow, you’re the best!','That’s awesome!','Amazing!','You did it!'];
+const PRAISE=['참 잘했어요!','우와, 최고예요!','정말 멋져요!','대단해요!','해냈어요!'];
 // Little-girl voice: use a real child voice if the device has one, otherwise raise a female voice
-const MALE=/\b(male|david|mark|guy|daniel|alex|fred|george|james|ryan|aaron|arthur|gordon|rishi|eddy|reed|rocko|grandpa|ralph|albert|junior|christopher|eric|roger|steffan|andrew|brian|thomas|william|liam|connor|mitchell|prabhat)\b/i;
+const MALE=/\b(male|injoon|bongjin|gookmin|hyunsu|minsu|eddy|reed|rocko|grandpa)\b|인준|봉진|국민|현수|민수/i;
 function kidVoice(list){
- const en=list.filter(v=>/^en\b/i.test(v.lang.replace('_','-'))),us=en.filter(v=>/^en-us/i.test(v.lang.replace('_','-')));
- const find=re=>us.find(v=>re.test(v.name))||en.find(v=>re.test(v.name));
- const child=find(/\b(ana|maisie)\b/i);
- return child?{voice:child,pitch:1.15,rate:.92}
-  :{voice:find(/\b(samantha|ava|allison|susan|zoe|nicky|karen|moira|tessa|aria|jenny|michelle|zira|female)\b|google us/i)||us.find(v=>!MALE.test(v.name))||en.find(v=>!MALE.test(v.name))||en[0],pitch:1.75,rate:.9};
+ const all=list.filter(v=>/^ko\b/i.test(v.lang.replace('_','-'))),find=re=>all.find(v=>re.test(v.name)&&!MALE.test(v.name));
+ return {voice:find(/yuna|유나|sora|소라|suhyun|sunhi|sun-hi|선히|선희|jimin|지민|seohyeon|서현|yujin|유진/i)||find(/heami|혜미|google|female/i)||all.find(v=>!MALE.test(v.name))||all[0],pitch:1.7,rate:.95};
 }
 // Voices load late in some browsers, so ask for them early
 if(window.speechSynthesis)speechSynthesis.getVoices();
 function speak(t){
  if(!sound||!window.speechSynthesis)return;
  const u=new SpeechSynthesisUtterance(t),k=kidVoice(speechSynthesis.getVoices());
- u.lang=k.voice?k.voice.lang.replace('_','-'):'en-US';if(k.voice)u.voice=k.voice;u.pitch=k.pitch;u.rate=k.rate;
+ u.lang=k.voice?k.voice.lang.replace('_','-'):'ko-KR';if(k.voice)u.voice=k.voice;u.pitch=k.pitch;u.rate=k.rate;
  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 // iPhone only speaks after speech is woken by the first touch
@@ -971,7 +1024,7 @@ function celebrate(speech){
  speak(speech||t);setTimeout(()=>box.innerHTML='',3500);
 }
 function cheer(all,speech){
- if(all){nextTimer=setTimeout(()=>{celebrate(speech);nextTimer=setTimeout(()=>{if(mode==='dots')dotPic=(dotPic+1)%DOTS.length;levelUp();shuffle();build()},speech?6500:2400)},900)}msg.textContent=all?'Everyone is together. Great job!':'You found your friend!';if(all){for(let i=1;i<4;i++)setTimeout(()=>{if(msg.textContent.startsWith('Everyone'))stars(W*i/4,H*(.3+.15*(i%2)))},i*300)}chime(all?[523,659,784,1047]:[523,784])}
+ if(all){nextTimer=setTimeout(()=>{celebrate(speech);nextTimer=setTimeout(()=>{if(mode==='dots')dotPic=(dotPic+1)%DOTS.length;levelUp();shuffle();build()},speech?6500:2400)},900)}msg.textContent=all?'모두 만났어요. 참 잘했어요!':'친구를 만났어요!';if(all){for(let i=1;i<4;i++)setTimeout(()=>{if(msg.textContent.startsWith('모두'))stars(W*i/4,H*(.3+.15*(i%2)))},i*300)}chime(all?[523,659,784,1047]:[523,784])}
 
 const TOOLS={
  'Crayon':[[16,.6],[11,1,'1 6']],
@@ -991,8 +1044,8 @@ const INKS={'Red':'#e86a62','Orange':'#f29a45','Yellow':'#f2cd3d','Green':'#62ad
 let tool='Marker',ink='Blue',paint,fills;
 function choices(id,list,now,set,style){
  const box=document.getElementById(id);
- for(const k in list){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',k===now);
-  if(style)b.style.background=style(k);else b.innerHTML=`<svg viewBox="0 0 48 56" aria-hidden="true">${ICONS[k]}</svg><span>${k}</span>`;
+ for(const k in list){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',ko(k));b.setAttribute('aria-pressed',k===now);
+  if(style)b.style.background=style(k);else b.innerHTML=`<svg viewBox="0 0 48 56" aria-hidden="true">${ICONS[k]}</svg><span>${ko(k)}</span>`;
   b.onclick=()=>{set(k);[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))};box.appendChild(b)}
 }
 const O='stroke="#4d5b6a" stroke-width="2.5" stroke-linejoin="round"',W1='M7 50q9-9 17 0t17 0',LN='class="s" fill="none" stroke-linecap="round"';
@@ -1043,7 +1096,7 @@ function bucket(x,y){
  el('image',{href:cv.toDataURL(),width:w,height:h},fills).cv=cv;chime([440,660]);
 }
 let thick=1;
-[[.55,3],[1,8],[1.9,15]].forEach(([k,w],i)=>{const b=document.createElement('button');b.setAttribute('aria-label',['Thin','Medium','Thick'][i]);b.setAttribute('aria-pressed',k===1);
+[[.55,3],[1,8],[1.9,15]].forEach(([k,w],i)=>{const b=document.createElement('button');b.setAttribute('aria-label',['가늘게','보통','굵게'][i]);b.setAttribute('aria-pressed',k===1);
  b.innerHTML=`<svg viewBox="0 0 40 32" aria-hidden="true"><path d="M9 20q6-10 11-4t11-4" stroke-width="${w}"/></svg>`;
  b.onclick=()=>{thick=k;[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x===b))};document.getElementById('sizes').appendChild(b)});
 const ring=(n,f)=>Array.from({length:n},(_,i)=>f(i/n*PI*2));
@@ -1063,7 +1116,7 @@ function pickShape(k){
  [...$('stamps').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
  [...document.getElementById('tools').children].forEach(b=>b.setAttribute('aria-pressed',!k&&b.dataset.k===tool));
 }
-for(const k of [...Object.keys(LINE_ICONS),...Object.keys(SHAPES)]){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',false);
+for(const k of [...Object.keys(LINE_ICONS),...Object.keys(SHAPES)]){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',ko(k));b.setAttribute('aria-pressed',false);
  b.innerHTML=`<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="${LINE_ICONS[k]||shapeD(k,0,0,15)}" stroke-linecap="round"/></svg>`;
  b.onclick=()=>pickShape(k);document.getElementById('shapes').appendChild(b)}
 function drawLine(a,x,y){
@@ -1211,7 +1264,7 @@ S.addEventListener('pointermove',e=>{
  }
 if(active&&e.pointerId===active.id)draw(...pos(e))});
 function end(e){
- if(e.pointerId===dragging){dragging=null;if(dot){dot.path=null;dot.walker.firstChild.classList.remove('go');if(!dot.done)guideHint(true)}}
+ if(e.pointerId===dragging){dragging=null;if(dot){dot.path=null;rest_();if(!dot.done)guideHint(true)}}
  if(!active||e.pointerId!==active.id)return;
  if(active.part&&!active.moved&&e.type==='pointerup')active.part.setAttribute('fill','#fff');
  rest(active.lane);
@@ -1219,7 +1272,7 @@ function end(e){
  if(f&&e.type==='pointerup'){
   const [x,y]=pos(e),to=nearLink(x,y,1-f.side);
   if(to&&to.id===f.id){f.done=to.done=true;helpPairs();dance(f.g,to.g);party((f.x+to.x)/2,(f.y+to.y)/2);cheer(links.every(p=>p.done))}
-  else if(to)msg.textContent='Let’s look for the matching friend!';
+  else if(to)msg.textContent='똑같은 친구를 찾아볼까요?';
  }
  active=null;checkColored();
 }
@@ -1270,7 +1323,7 @@ function faces(){
 }
 {
  const more=document.createElement('button'),cv=document.createElement('canvas');
- more.setAttribute('aria-label','Pick another color');more.textContent='+';more.id='more';
+ more.setAttribute('aria-label','다른 색 고르기');more.textContent='+';more.id='more';
  cv.id='spectrum';cv.width=300;cv.height=180;cv.hidden=true;
  const c=cv.getContext('2d');
  for(let x=0;x<300;x++){
@@ -1298,14 +1351,14 @@ let kid='';
 try{kid=localStorage.getItem('kidName')||''}catch(_){}
 function showHello(edit){
  const ask=edit||!kid;
- $('love').textContent=kid?`I love you, ${kid}!`:'I love you!';
+ $('love').textContent=kid?`${call(kid)}, 사랑해!`:'사랑해!';
  $('nameForm').hidden=!ask;$('go').hidden=$('rename').hidden=ask;
  $('nameIn').value=kid;
 }
 function greet(){
  $('hello').hidden=true;
  startMusic();
- speak(`I love you${kid?', '+kid:''}! Have fun playing!`);
+ speak(`${kid?call(kid)+', ':''}사랑해! 재밌게 놀자!`);
 }
 $('go').onclick=greet;
 $('rename').onclick=()=>showHello(true);
@@ -1366,7 +1419,7 @@ function startMusic(){
 document.addEventListener('pointerup',startMusic);
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 $('bgm').onclick=e=>{music=!music;e.currentTarget.setAttribute('aria-pressed',music);startMusic()};
-ANIMALS.map(([n,src])=>{const b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=`<img src="${src}" alt="">`;
+ANIMALS.map(([n,src])=>{const b=document.createElement('button');b.setAttribute('aria-label',ko(n));b.innerHTML=`<img src="${src}" alt="">`;
  b.onclick=()=>{const img=new Image();img.onload=()=>{
   const k=520/Math.max(img.width,img.height),cv=document.createElement('canvas'),pad=30;
   cv.width=Math.round(img.width*k)+pad*2;cv.height=Math.round(img.height*k)+pad*2;
@@ -1374,14 +1427,14 @@ ANIMALS.map(([n,src])=>{const b=document.createElement('button');b.setAttribute(
   const ln=outline(cv,false);photo={w:cv.width,h:cv.height,canvas:ln,line:ln.toDataURL(),url:src,friend:true};build();
  };img.src=src};return b}).reverse().forEach(b=>$('pics').prepend(b));
 $('file').onchange=e=>{const f=e.target.files[0];if(f)loadPhoto(f);e.target.value=''};
-for(const [n,icon,fn] of [['Choose a photo','<path d="M16 8v16M8 16h16"/>',()=>$('file').click()],['Remove photo','<path d="M9 9l14 14M23 9L9 23"/>',()=>{photo=null;build()}]]){
+for(const [n,icon,fn] of [['사진 고르기','<path d="M16 8v16M8 16h16"/>',()=>$('file').click()],['사진 지우기','<path d="M9 9l14 14M23 9L9 23"/>',()=>{photo=null;build()}]]){
  const b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=`<svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">${icon}</svg>`;b.onclick=fn;$('photos').appendChild(b)}
 [['dPhoto','photos'],['dTool','tools'],['dColor','colors'],['dSize','sizes'],['dShape','shapes'],['dStamp','stamps'],['dPic','pics']].forEach(([b,p])=>$(b).onclick=()=>openPop(p));
-PAGES.forEach(({name:n,art,w},i)=>{const b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=`<svg viewBox="${w===4?'-136 -150 272 300':'-52 -62 104 124'}">${art}</svg>`;b.onclick=()=>{pic=i;photo=null;build()};$('pics').appendChild(b)});
+PAGES.forEach(({name:n,art,w},i)=>{const b=document.createElement('button');b.setAttribute('aria-label',ko(n));b.innerHTML=`<svg viewBox="${w===4?'-136 -150 272 300':'-52 -62 104 124'}">${art}</svg>`;b.onclick=()=>{pic=i;photo=null;build()};$('pics').appendChild(b)});
 pop.addEventListener('click',e=>{if(e.target.closest('button')){faces();pop.hidden=true}});
 S.addEventListener('pointerdown',()=>{pop.hidden=true;$('spectrum').hidden=true});
 function dockFor(m){
- $('dColor').hidden=m==='color'||m==='draw';$('dShape').hidden=$('dStamp').hidden=m!=='draw';$('play').hidden=m!=='draw'&&m!=='color';$('dPic').hidden=m!=='color';$('next').hidden=m!=='trace'&&m!=='dots';$('dPhoto').hidden=m==='trace'||m==='dots';
+ $('dColor').hidden=m==='color'||m==='draw';$('dShape').hidden=$('dStamp').hidden=m!=='draw';$('play').hidden=m!=='draw'&&m!=='color';$('dotbar').hidden=m!=='dots';$('stage').className=m==='dots'?'dots':'';$('dPic').hidden=m!=='color';$('next').hidden=m!=='trace'&&m!=='dots';$('dPhoto').hidden=m==='trace'||m==='dots';
  $('dTool').hidden=$('dSize').hidden=m==='dots';
  pop.hidden=true;faces();
 }
