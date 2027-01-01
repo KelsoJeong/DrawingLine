@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="google" content="notranslate">
 <title>Let’s Draw!</title>
 <meta name="apple-mobile-web-app-title" content="Let’s Draw!">
 <meta name="claude:search" content="A drawing playground for preschoolers on tablets and phones. Trace paths with a finger to bring animal friends together, connect shapes, draw freely and color pictures.">
@@ -591,7 +591,7 @@ const INKS={'Red':'#e86a62','Orange':'#f29a45','Yellow':'#f2cd3d','Green':'#62ad
 let tool='Marker',ink='Blue',paint,fills;
 function choices(id,list,now,set,style){
  const box=document.getElementById(id);
- for(const k in list){const b=document.createElement('button');b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',k===now);
+ for(const k in list){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',k===now);
   if(style)b.style.background=style(k);else b.innerHTML=`<svg viewBox="0 0 48 56" aria-hidden="true">${ICONS[k]}</svg>`;
   b.onclick=()=>{set(k);[...box.children].forEach(x=>x.setAttribute('aria-pressed',x===b))};box.appendChild(b)}
 }
@@ -659,10 +659,10 @@ let shp=null,eid=0;
 const LINE_ICONS={'Straight line':'M-13 13L13-13','Curve':'M-15 10Q0-26 15 10','Dotted line':'M-15 0h4M-2 0h4M11 0h4'};
 function pickShape(k){
  shp=k;
- [...document.getElementById('shapes').children].forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('aria-label')===k));
- [...document.getElementById('tools').children].forEach(b=>b.setAttribute('aria-pressed',!k&&b.getAttribute('aria-label')===tool));
+ [...document.getElementById('shapes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ [...document.getElementById('tools').children].forEach(b=>b.setAttribute('aria-pressed',!k&&b.dataset.k===tool));
 }
-for(const k of [...Object.keys(LINE_ICONS),...Object.keys(SHAPES)]){const b=document.createElement('button');b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',false);
+for(const k of [...Object.keys(LINE_ICONS),...Object.keys(SHAPES)]){const b=document.createElement('button');b.dataset.k=k;b.setAttribute('aria-label',k);b.setAttribute('aria-pressed',false);
  b.innerHTML=`<svg viewBox="-20 -20 40 40" aria-hidden="true"><path d="${LINE_ICONS[k]||shapeD(k,0,0,15)}" stroke-linecap="round"/></svg>`;
  b.onclick=()=>pickShape(k);document.getElementById('shapes').appendChild(b)}
 function drawLine(a,x,y){
@@ -811,7 +811,7 @@ const cats=document.getElementById('cats');
 function start(m){
  mode=m;home.hidden=true;cats.hidden=m!=='trace';
  shuffle();pic=Math.random()*TALES.length|0;
- const btn=n=>document.querySelector(`#tools [aria-label="${n}"]`);
+ const btn=n=>document.querySelector(`#tools [data-k="${n}"]`);
  btn('Paint bucket').hidden=btn('Eraser').hidden=m==='trace';
  if(m==='color')btn('Paintbrush').click();
  else btn('Marker').click();
