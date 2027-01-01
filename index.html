@@ -141,7 +141,29 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 #side #colors button[aria-pressed="true"]{outline:4px solid var(--ink);outline-offset:-1px}
 #side #spectrum{position:absolute;right:100%;bottom:8px;width:min(270px,70vw);border:5px solid #fff;box-shadow:0 4px 18px #0004}
 #home button[data-m] b{line-height:1.1}
-#cats svg{height:26px}#cats i{display:block;font-style:normal;font-size:17px;line-height:1;pointer-events:none}
+.walker{transition:transform .12s linear}.step.go{animation:step .36s ease-in-out infinite}
+.born,.m-sway,.m-beat,.m-float,.m-swim,.m-drive,.m-walk,.m-sail,.m-fly,.m-flap,.m-spin,.m-turn,.m-bee,.grow,.flame,.bub,.step{transform-box:fill-box;transform-origin:50% 50%}
+.step{transform-origin:50% 100%}.grow{animation:grow .5s ease-out backwards}.born{animation:born .7s ease-out}
+.m-sway{animation:msway 1.4s ease-in-out infinite;transform-origin:50% 90%}.m-beat{animation:mbeat 1s ease-in-out infinite}.m-float{animation:mfloat 2.4s ease-in-out infinite}
+.m-swim{animation:mswim 2.6s ease-in-out infinite}.m-drive{animation:mdrive 3.4s ease-in-out .8s infinite}.m-walk{animation:mwalk 1.6s ease-in-out infinite}.m-sail{animation:msail 2.4s ease-in-out infinite}
+.m-fly{animation:mfly 4.2s ease-in 1s infinite}.m-flap{animation:mflap .7s ease-in-out infinite}.m-spin{animation:mspin 2.4s ease-in-out infinite}.m-turn{animation:spin 9s linear infinite}
+.m-bee{animation:mbee 2.6s ease-in-out infinite}.flame{animation:flame .18s ease-in-out infinite alternate;transform-origin:50% 0}.bub{animation:bub 1.4s ease-in-out infinite}
+.blink2{animation:lamp 1s ease-in-out infinite alternate}.glow{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes step{50%{transform:translateY(-12%) rotate(5deg)}}@keyframes grow{from{transform:scale(0)}70%{transform:scale(1.35)}}
+@keyframes born{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.12);opacity:1}}
+@keyframes msway{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}@keyframes mbeat{50%{transform:scale(1.07)}}
+@keyframes mfloat{25%{transform:translate(10px,-16px) rotate(8deg)}75%{transform:translate(-10px,8px) rotate(-8deg)}}
+@keyframes mswim{25%{transform:translate(-14px,-7px) rotate(4deg)}75%{transform:translate(14px,7px) rotate(-4deg)}}
+@keyframes mdrive{45%{transform:translateX(320px)}45.01%{transform:translateX(-320px)}90%,100%{transform:translateX(0)}}
+@keyframes mwalk{25%{transform:translate(-10px,-5px) rotate(-4deg)}50%{transform:none}75%{transform:translate(10px,-5px) rotate(4deg)}}
+@keyframes msail{25%{transform:translate(-8px,4px) rotate(-5deg)}75%{transform:translate(8px,-4px) rotate(5deg)}}
+@keyframes mfly{10%{transform:translateY(5px)}50%{transform:translateY(-420px)}50.01%{transform:translateY(420px)}90%,100%{transform:translateY(0)}}
+@keyframes mflap{50%{transform:scaleX(.68) translateY(-8px)}}@keyframes mspin{25%{transform:rotate(-16deg) scale(1.06)}75%{transform:rotate(16deg) scale(.96)}}
+@keyframes mbee{0%,100%{transform:translate(-60px,-30px)}50%{transform:translate(60px,20px)}}@keyframes flame{to{transform:scaleY(1.3)}}
+@keyframes bub{50%{transform:translateY(-8px);opacity:.5}}@keyframes lamp{from{opacity:.45}}@keyframes glow{from{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.step.go,.born,.born *,.glow,.grow{animation:none}}
+#desc{padding:7px 14px}#desc b{font-size:26px;line-height:1.15}#desc span{font-size:18px}
+@media (orientation:landscape) and (max-height:520px){#desc{left:12px;right:auto;width:min(220px,28vw);margin:0}}
 #side{position:absolute;right:0;top:0;bottom:0;background:#eef1f5;border-radius:26px 0 0 26px}
 #stage{position:relative}
 #pop>#tools.on{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:440px}
@@ -227,7 +249,7 @@ const THEMES=[
 let season=Math.random()*4|0;
 function shuffle(){
  // Deal patterns like cards so none repeats until all have been used
- if(deck.length<3)deck=mix([...Array(21).keys()]);
+ if(deck.length<3)deck=mix([...Array(26).keys()]);
  order=deck.splice(0,3);flips=[0,1,2].map(()=>Math.random()<.5?-1:1);
  // Changes in order: spring → summer → autumn → winter
  season=(season+1)%4;theme=THEMES[season*2+(Math.random()*2|0)];
@@ -355,8 +377,18 @@ function difficulty(f){
   const a=Math.atan2(dy,dx);if(last!==null)turn+=Math.abs(Math.atan2(Math.sin(a-last),Math.cos(a-last)));last=a;len+=d;px=x;py=y}
  return len+turn*.5;
 }
-const RANKED=[...EASY,...PAT.flat()].map(f=>[difficulty(f),f]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
-const LEVELS=[0,1,2,3,4].map(i=>RANKED.slice(i*21,i*21+21));
+// Mixed paths: every part starts and ends on the middle line, so they join smoothly
+const PARTS={
+ W:u=>[u,wave(u,2)],Z:u=>[u,zig(u,4)],H:u=>[u,.8*Math.abs(wave(u,2))*-1],F:u=>[u,0],
+ L:u=>[u+.2*Math.sin(u*PI*2),.75*(Math.cos(u*PI*2)-1)],
+ T:poly([0,0],[.2,0],[.2,-.5],[.4,-.5],[.4,-1],[.6,-1],[.6,-.5],[.8,-.5],[.8,0],[1,0]),
+ C:poly([0,0],[.15,0],[.15,.8],[.4,.8],[.4,-.8],[.7,-.8],[.7,0],[1,0]),
+ M:poly([0,0],[.3,-1],[.5,-.2],[.7,-.7],[1,0])
+};
+const MIXED=['FW','WF','FM','HF','WZ','ZW','HL','LM','CW','WT','TH','MC','WLZ','ZWL','HCW','TLM','LWH','CLZ','WCM','ZHT','MLH','LFL','HZC','WTL','ZCLW']
+ .map(s=>seq(...[...s].map(k=>PARTS[k])));
+const RANKED=[...EASY,...MIXED,...PAT.flat()].map(f=>[difficulty(f),f]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);
+const LEVELS=[0,1,2,3,4].map(i=>RANKED.slice(i*26,i*26+26));
 let pages=0;
 function setLevel(i){cat=i;pages=0;deck=[];[...document.getElementById('cats').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
 // After three finished pages, move up one level
@@ -383,7 +415,7 @@ function stars(x,y){
 function build(){
  const r=S.getBoundingClientRect();W=r.width;H=r.height;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
  clearTimeout(nextTimer);document.getElementById('desc').hidden=true;S.innerHTML='';lanes=[];links=[];active=null;
- if(mode==='draw'||mode==='color'){frameColors('#ffffff','#eef1f5');el('rect',{width:W,height:H,fill:'#fff','pointer-events':'none'})}
+ if(mode==='draw'||mode==='color'){frameColors('#ffffff','#eef1f5');el('rect',{id:'page',width:W,height:H,fill:'#fff','pointer-events':'none'})}
  else{scene();mist()}
  const lh=H*.94/3,size=Math.max(40,Math.min(lh*.72,W*.17,110)),y0=i=>H*.03+lh*(i+.5);
  if(mode==='draw'){
@@ -414,6 +446,7 @@ function build(){
  }else{
   msg.textContent='Connect the matching friends';
   const order=[[1,2,0],[2,0,1]][Math.random()*2|0];
+  pairG=el('g',{'pointer-events':'none'});helpPairs();
   for(let side=0;side<2;side++)for(let i=0;i<3;i++){
    const id=side?order[i]:i,x=side?W-size*.55-8:size*.55+8,y=y0(i);
    const g=friend(cast[id],CC[id],x,y,size);
@@ -452,7 +485,7 @@ const TALES=[
 ];
 let photo=null;
 // Width covered by the color palette on the right
-const sideW=()=>mode==='color'?document.getElementById('side').offsetWidth:0;
+const sideW=()=>document.getElementById('side').offsetWidth;
 function photoBox(){
  const w=W-sideW(),k=Math.min((w-36)/photo.w,(H-36)/photo.h),width=photo.w*k,height=photo.h*k;
  return {x:(w-width)/2,y:(H-height)/2,width,height};
@@ -539,36 +572,88 @@ function loadPhoto(file){
 }
 let dotPic=0,dot=null,dragging=null;
 const around=(n,r=()=>1)=>Array.from({length:n},(_,i)=>{const a=i/n*PI*2;return [r(i)*Math.sin(a),-r(i)*Math.cos(a)]});
+// Each picture: outline points (-1 to 1), what it turns into, how it moves, colors, and details drawn in a 200 x 200 box
+const fc=(x,y,s=2.2)=>`<g transform="translate(${x} ${y}) scale(${s})">${face(-4,9)}</g>`;
+const Ln=(c,w,d)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const im=(src,x,y,s)=>`<image href="${src}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`;
+const wheel=x=>C('#4d5b6a',x,52,24)+C('#dfe6ee',x,52,10);
 const DOTS=[
- ['Triangle',[[0,-.85],[.95,.75],[-.95,.75]]],
- ['Square',[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]]],
- ['Diamond',[[0,-1],[.75,0],[0,1],[-.75,0]]],
- ['Pentagon',around(5)],
- ['House',[[0,-1],[.9,-.2],[.65,-.2],[.65,.85],[-.65,.85],[-.65,-.2],[-.9,-.2]]],
- ['Hexagon',around(6)],
- ['Star',around(10,i=>i%2?.45:1)],
- ['Fish',[[-1,0],[-.55,-.45],[0,-.6],[.5,-.2],[1,-.6],[1,.6],[.5,.2],[0,.6],[-.55,.45]]],
- ['Tree',[[0,-1],[.55,-.4],[.25,-.4],[.85,.35],[.22,.35],[.22,1],[-.22,1],[-.22,.35],[-.85,.35],[-.25,-.4],[-.55,-.4]]],
- ['Heart',[[0,-.45],[.45,-.85],[.95,-.55],[.9,0],[.5,.45],[0,.9],[-.5,.45],[-.9,0],[-.95,-.55],[-.45,-.85]]],
- ['Circle',around(10)],
- ['Rocket',[[0,-1],[.4,-.55],[.4,.3],[.8,.75],[.8,1],[.25,.75],[-.25,.75],[-.8,1],[-.8,.75],[-.4,.3],[-.4,-.55]]]
+ {name:'Triangle',pts:[[0,-.85],[.95,.75],[-.95,.75]],say:'Yum! It turned into pizza!',move:'m-sway',fill:'#ffd766',edge:'#e9a23b',
+  art:()=>Pa('#d98a3d','M-95 75L-83 54H83L95 75z')+C('#e8604c',0,-25,13)+C('#e8604c',-28,25,15)+C('#e8604c',28,18,14)+C('#6fb05c',4,38,6)+C('#6fb05c',-8,4,5)+fc(0,4,1.6)},
+ {name:'Square',pts:[[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]],say:'Surprise! It is a present!',move:'m-beat',fill:'#7fc4f0',edge:'#3f8fd0',
+  art:()=>Pa('#ff7f9f','M-14-80H14V80H-14zM-80-14H80V14H-80z')+Pa('#ff5f86','M0-80Q-60-130-52-82Q-40-66 0-80zM0-80Q60-130 52-82Q40-66 0-80z')+C('#ffd1dd',0,-80,12)},
+ {name:'Circle',pts:around(10),say:'Good morning, sunshine!',move:'m-beat',fill:'#ffd43d',edge:'#ffb02e',
+  under:()=>`<g class="m-turn">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M-11-108L0-138 11-108z" fill="#ffb02e"/>`).join('')}</g>`,art:()=>C('#ffab7a',-52,18,13)+C('#ffab7a',52,18,13)+fc(0,0,3)},
+ {name:'Diamond',pts:[[0,-1],[.75,0],[0,1],[-.75,0]],say:'Whoosh! It is a flying kite!',move:'m-float',fill:'#ff9fb8',edge:'#e85f86',
+  under:()=>Ln('#8a9aab',4,'M0 98q30 22 0 44t0 40')+Pa('#7fc4f0','M12 122l-16-9v18zM12 122l16-9v18z')+Pa('#ffd43d','M-6 160l-16-9v18zM-6 160l16-9v18z'),art:()=>Pa('#ffd43d','M0-94L70 0H0z')+Pa('#8fd0b4','M0 94L-70 0H0z')+fc(0,0,2)},
+ {name:'House',pts:[[0,-1],[.9,-.2],[.65,-.2],[.65,.85],[-.65,.85],[-.65,-.2],[-.9,-.2]],say:'The lights are on! Who is home?',move:'m-beat',inside:true,fill:'#ffe9c2',edge:'#c9744a',
+  art:k=>Pa('#ee7b62','M0-97L86-22H-86z')+Pa('#a5663f','M-26 83V22q26-30 52 0V83z')+im(k,0,52,50)+`<g class="blink2">${C('#ffe14d',0,-52,15)}<rect x="-54" y="0" width="22" height="26" rx="4" fill="#ffe14d"/><rect x="32" y="0" width="22" height="26" rx="4" fill="#ffe14d"/></g>`},
+ {name:'Ice cream',pts:[[0,1],[-.5,-.05],[-.7,-.45],[-.45,-.85],[0,-1],[.45,-.85],[.7,-.45],[.5,-.05]],say:'Brr! Sweet and cold!',move:'m-sway',fill:'#ffb3cf',edge:'#e87fa8',
+  art:()=>Pa('#e9b46a','M0 97L-48-5H48z')+Ln('#c98c43',4,'M-34 24L14 66M34 24L-14 66M-10-2L26 40M10-2L-26 40')+Ln('#fff',6,'M-30-72l8 6M8-84l8-5M36-60l-6 8M-46-38l9-2')+C('#e8403f',0,-98,13)+fc(0,-42,2)},
+ {name:'Pentagon',pts:around(5),say:'Hello, little turtle!',move:'m-walk',fill:'#8fca6a',edge:'#5d9a45',
+  under:()=>C('#b9dd8c',0,-112,26)+Ov('#b9dd8c',-88,18,20,15)+Ov('#b9dd8c',88,18,20,15)+Ov('#b9dd8c',-62,88,18,15)+Ov('#b9dd8c',62,88,18,15)+C('#44505c',-9,-118,4)+C('#44505c',9,-118,4),art:()=>Pa('#6fb04e','M0-42L40-13 25 34H-25L-40-13z')+Ln('#6fb04e',6,'M0-42V-92M40-13L86-30M25 34L54 74M-25 34L-54 74M-40-13L-86-30')+fc(0,2,1.7)},
+ {name:'Car',pts:[[-1,.5],[-1,0],[-.6,-.05],[-.35,-.55],[.35,-.55],[.6,-.05],[1,.1],[1,.5]],say:'Beep beep! Off we go!',move:'m-drive',inside:true,fill:'#ff8a65',edge:'#d95c3c',
+  art:k=>Pa('#d8f1ff','M-50-6L-30-46H-5V-6zM5-6V-46H30L50-6z')+im(k,-24,-22,34)+C('#ffe14d',90,22,8)+wheel(-52)+wheel(54)},
+ {name:'Hexagon',pts:around(6),say:'Buzz! A honeycomb for the bee!',move:'m-beat',fill:'#ffc53d',edge:'#e0931f',
+  art:()=>[[-30,-34],[30,-34],[-58,16],[0,16],[58,16],[-30,62],[30,62]].map(([x,y])=>Pa('#f2a520',`M${x} ${y-22}l19 11v22l-19 11-19-11v-22z`)).join('')+`<g class="m-bee">${Ov('#eaf6ff',-10,-26,12,18)+Ov('#eaf6ff',10,-26,12,18)+Ov('#ffe14d',0,0,30,21)+Ln('#4d4a3a',7,'M-8-17V17M8-18V18')+C('#44505c',-20,-4,3.5)}</g>`},
+ {name:'Star',pts:around(10,i=>i%2?.45:1),say:'Twinkle, twinkle, little star!',move:'m-spin',fill:'#ffe14d',edge:'#f5b21f',art:()=>C('#ffb38a',-28,14,8)+C('#ffb38a',28,14,8)+fc(0,2,2)},
+ {name:'Boat',pts:[[-.05,-1],[.65,.3],[1,.3],[.6,.9],[-.6,.9],[-1,.3],[-.05,.3]],say:'Ahoy! Let us sail away!',move:'m-sail',fill:'#fff6df',edge:'#4c93d6',
+  art:()=>Pa('#ee6f62','M-96 32H96L58 88H-58z')+Pa('#7fc4f0','M-3-88L24-36H-3zM-3-10L50 14 58 28H-3z')+fc(0,62,1.7)+Ln('#7fd0ee',9,'M-120 98q15-14 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0')},
+ {name:'Fish',pts:[[-1,0],[-.55,-.45],[0,-.6],[.5,-.2],[1,-.6],[1,.6],[.5,.2],[0,.6],[-.55,.45]],say:'Splash! Swim, little fish!',move:'m-swim',fill:'#ffab5e',edge:'#e8793a',
+  art:()=>Ln('#fff',9,'M-20-46q16 46 0 92M14-44q14 44 0 88')+C('#fff',-60,-10,13)+C('#44505c',-63,-9,7)+Ln('#a8472a',4,'M-84 12q10 8 20 0')+Pa('#ff8a4a','M-4 6q26 6 12 28-22-4-12-28z')+[[-118,-20,7],[-128,-46,10],[-112,-70,6]].map(([x,y,r])=>`<circle class="bub" cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="4"/>`).join('')},
+ {name:'Crown',pts:[[-.85,.7],[-1,-.5],[-.45,0],[0,-.85],[.45,0],[1,-.5],[.85,.7]],say:'You are the king! You are the queen!',move:'m-beat',fill:'#ffd43d',edge:'#e0a01f',
+  art:()=>Pa('#ffb52e','M-87 46H87L85 70H-85z')+C('#ee6f9a',0,-85,12)+C('#62b6ee',-100,-50,11)+C('#62b6ee',100,-50,11)+C('#ee6f9a',0,58,8)+C('#62b6ee',-44,58,8)+C('#62b6ee',44,58,8)+fc(0,18,2)},
+ {name:'Tree',pts:[[0,-1],[.55,-.4],[.25,-.4],[.85,.35],[.22,.35],[.22,1],[-.22,1],[-.22,.35],[-.85,.35],[-.25,-.4],[-.55,-.4]],say:'Look! Apples are growing!',move:'m-sway',fill:'#6cc07a',edge:'#3f9a55',
+  art:()=>Pa('#a8744c','M-20 36H20V98H-20z')+[[0,-64],[-22,-14],[24,-8],[-44,20],[6,18],[50,22]].map(([x,y],i)=>`<g class="grow" style="animation-delay:${.5+i*.25}s">${C('#ee5a4f',x,y,10)}</g>`).join('')+fc(0,2,1.5)},
+ {name:'Butterfly',pts:[[0,-.35],[.6,-.9],[1,-.4],[.6,.1],[.8,.7],[.3,.85],[0,.35],[-.3,.85],[-.8,.7],[-.6,.1],[-1,-.4],[-.6,-.9]],say:'Flutter, flutter, butterfly!',move:'m-flap',fill:'#c79bf0',edge:'#8f5fd0',
+  art:()=>C('#ffd1ec',58,-44,18)+C('#ffd1ec',-58,-44,18)+C('#9fe0f5',46,48,13)+C('#9fe0f5',-46,48,13)+Ov('#6b4fa0',0,0,11,42)+Ln('#6b4fa0',5,'M-3-40Q-10-70-26-74M3-40Q10-70 26-74')+C('#6b4fa0',0,-38,15)+`<circle cx="-5" cy="-40" r="2.5" fill="#fff"/><circle cx="5" cy="-40" r="2.5" fill="#fff"/>`},
+ {name:'Heart',pts:[[0,-.45],[.45,-.85],[.95,-.55],[.9,0],[.5,.45],[0,.9],[-.5,.45],[-.9,0],[-.95,-.55],[-.45,-.85]],say:'Boom boom! A happy heart!',move:'m-beat',fill:'#ff8fae',edge:'#ec5480',art:()=>C('#ffc2d2',-50,4,12)+C('#ffc2d2',50,4,12)+Ln('#ffd6e2',9,'M-66-42q4-16 18-20')+fc(0,-6,2.6)},
+ {name:'Umbrella',pts:[[0,-.9],[.7,-.55],[1,.1],[-1,.1],[-.7,-.55]],say:'Pitter patter! No more rain!',move:'m-sway',fill:'#ff9a76',edge:'#e0653f',
+  under:()=>Ln('#8d6e63',9,'M0 10V86q0 20 20 20t20-18'),art:()=>Pa('#ffd766','M0-88Q-40-40-36 8H36Q40-40 0-88z')+[[-80,40],[-50,70],[84,44],[58,76]].map(([x,y])=>`<path class="bub" d="M${x} ${y}q-9 13 0 17 9-4 0-17z" fill="#6fc3f0"/>`).join('')},
+ {name:'Cat',pts:[[-.8,-.95],[-.35,-.6],[.35,-.6],[.8,-.95],[.9,.2],[.45,.8],[-.45,.8],[-.9,.2]],say:'Meow! Nice to meet you!',move:'m-sway',fill:'#ffc27a',edge:'#dd8f3d',
+  art:()=>Pa('#ff9fa8','M-70-76L-46-54-74-44zM70-76L46-54 74-44z')+Ln('#e8a050',8,'M-14-56v20M0-58v26M14-56v20')+Ln('#8a6a52',3.5,'M-50 16L-90 8M-50 26H-92M50 16L90 8M50 26H92')+Pa('#ff8a95','M-7 8H7L0 17z')+C('#44505c',-34,-6,8)+C('#44505c',34,-6,8)+C('#fff',-31,-9,3)+C('#fff',37,-9,3)+Ln('#44505c',4,'M0 18Q-8 32-20 24M0 18Q8 32 20 24')},
+ {name:'Mushroom',pts:[[-1,.05],[-.7,-.6],[0,-.9],[.7,-.6],[1,.05],[.35,.05],[.35,.9],[-.35,.9],[-.35,.05]],say:'A tiny mushroom house!',move:'m-beat',fill:'#fff3dc',edge:'#d9534a',
+  art:()=>Pa('#ee6a5f','M-98 4L-69-58 0-88 69-58 98 4z')+C('#fff',-46,-26,14)+C('#fff',4,-56,13)+C('#fff',50,-24,15)+C('#fff',0,-12,9)+fc(0,46,2)},
+ {name:'Whale',pts:[[-1,.15],[-.65,-.45],[.05,-.45],[.55,.05],[.65,-.45],[1,-.6],[.95,.2],[.5,.65],[-.6,.65]],say:'Splash! A big friendly whale!',move:'m-swim',fill:'#6fb6e8',edge:'#3c82bd',
+  under:()=>`<g class="bub">${Ln('#8fdcff',8,'M-34-50V-84M-34-84q-6-22-26-14M-34-84q6-22 26-14')}</g>`,art:()=>Pa('#d9f0ff','M-96 22Q-40 44 50 32L48 63H-58z')+C('#44505c',-54,-4,7)+C('#fff',-52,-7,2.5)+C('#ff9fb0',-34,12,8)+Ln('#2f5f88',4,'M-86 14q14 12 28 4')},
+ {name:'Rocket',pts:[[0,-1],[.4,-.55],[.4,.3],[.8,.75],[.8,1],[.25,.75],[-.25,.75],[-.8,1],[-.8,.75],[-.4,.3],[-.4,-.55]],say:'Three, two, one, blast off!',move:'m-fly',inside:true,fill:'#f4f7fb',edge:'#5b7fc0',
+  under:()=>`<g class="flame">${Pa('#ff9a3d','M-26 72Q-30 120 0 150Q30 120 26 72z')+Pa('#ffe14d','M-13 72Q-14 104 0 120Q14 104 13 72z')}</g>`,art:k=>Pa('#ee6a5f','M0-97L37-55H-37zM40 32L77 76V96L27 74zM-40 32L-77 76V96L-27 74z')+C('#5b7fc0',0,-18,29)+C('#cdeeff',0,-18,23)+im(k,0,-16,38)},
+ {name:'Dinosaur',pts:[[-1,.35],[-.45,-.15],[.15,-.15],[.4,-.9],[.95,-.8],[.95,-.45],[.65,-.4],[.55,.3],[.5,.9],[-.45,.9],[-.5,.35]],say:'Roar! Hello, baby dinosaur!',move:'m-walk',fill:'#8fd0a4',edge:'#4f9a6c',
+  art:()=>Ov('#d8f2cf',8,42,30,30)+C('#6bb886',-24,2,8)+C('#6bb886',4,-2,6)+C('#6bb886',34,-28,6)+C('#44505c',66,-68,6)+C('#fff',68,-70,2)+C('#ff9fb0',56,-52,6)+Ln('#3f7d57',4,'M74-52q8 6 16 0')+Pa('#5fae7c','M-12 90V68H12V90z')}
 ];
-const ABOUT={
- 'Triangle':'It has three corners','Square':'It has four equal sides','Diamond':'It looks like a tilted square','Pentagon':'It has five corners',
- 'House':'It has a roof, and we live in it','Hexagon':'It has six corners, like a honeycomb','Star':'It twinkles in the night sky','Fish':'It swishes its tail and swims',
- 'Tree':'It grows green leaves and gives us shade','Heart':'It means love','Circle':'It is round, with no corners','Rocket':'It zooms up into space'
-};
 function dotBoard(){
- const [name,raw]=DOTS[dotPic],R=Math.min((W-90)/2,(H-90)/2);
- const pts=raw.map(([a,b])=>[W/2+a*R,H/2+b*R]),d=line(pts)+'Z',off={'pointer-events':'none'};
- const guide=stroke(d,'#7d8b9b',6,{'stroke-dasharray':'.1 15',opacity:.5,...off});
+ const p=DOTS[dotPic],R=Math.min((W-90)/2,(H-Math.min(150,H*.3))/2),cy=H/2+16,off={'pointer-events':'none'};
+ const pts=p.pts.map(([a,b])=>[W/2+a*R,cy+b*R]),d=line(pts)+'Z';
  const hint=stroke(d,'#ffd93d',28,{class:'blink',...off});hint.style.display='none';
+ const guide=stroke(d,'#7d8b9b',6,{'stroke-dasharray':'.1 15',opacity:.5,...off});
  const art=el('g',off),lineG=el('g',off),marks=el('g',off);
  // Check points along each side: mark the ones the finger passes
  const edges=pts.map(([ax,ay],i)=>{const [bx,by]=pts[(i+1)%pts.length],n=Math.max(2,Math.ceil(Math.hypot(bx-ax,by-ay)/10));
   return {pts:Array.from({length:n+1},(_,k)=>[ax+(bx-ax)*k/n,ay+(by-ay)*k/n,false]),done:false}});
- pts.forEach(([x,y])=>el('circle',{cx:x,cy:y,r:10,fill:'#fff',stroke:'#a9b4c0','stroke-width':4},marks));
- dot={name,reach:Math.max(40,Math.min(60,R*.24)),slack:Math.max(20,Math.min(40,R*.14)),pts,edges,guide,hint,art,lineG,marks,done:false,path:null,d:'',x:0,y:0};
+ const spots=pts.map(([x,y])=>({x,y,lit:false,c:el('circle',{cx:x,cy:y,r:10,fill:'#fff',stroke:'#a9b4c0','stroke-width':4},marks)}));
+ // An animal friend stands on the first dot and walks along the line with the finger
+ const size=Math.max(58,Math.min(100,R*.42)),walker=el('g',{class:'walker'},marks),src=ANIMALS[cast[0]][1];
+ el('image',{href:src,x:-size/2,y:-size*.95,width:size,height:size},el('g',{class:'step'},walker));
+ dot={name:p.name,p,R,cy,src,size,walker,spots,tune:0,reach:Math.max(40,Math.min(60,R*.24)),slack:Math.max(20,Math.min(40,R*.14)),pts,edges,guide,hint,art,lineG,marks,done:false,path:null,d:'',x:0,y:0};
+ walkTo(...pts[0]);
+}
+const NOTES=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568];
+// The friend stays on the picture's outline, at the place closest to the finger
+function walkTo(x,y){
+ let best,min=1e9;
+ for(const e of dot.edges)for(const q of e.pts){const d=Math.hypot(q[0]-x,q[1]-y);if(d<min){min=d;best=q}}
+ if(min>dot.reach*2)return;
+ if(dot.at&&Math.abs(best[0]-dot.at[0])>2)dot.turn=best[0]<dot.at[0]?-1:1;
+ dot.at=best;dot.walker.style.transform=`translate(${best[0]}px,${best[1]}px) scaleX(${dot.turn||1})`;
+}
+// Touching a dot lights it up like a star and plays the next note of the scale
+function lightDots(x,y){
+ for(const s of dot.spots)if(!s.lit&&Math.hypot(s.x-x,s.y-y)<Math.max(26,dot.reach*.6)){
+  s.lit=true;s.c.remove();
+  const g=el('g',{transform:`translate(${s.x} ${s.y})`});dot.marks.insertBefore(g,dot.walker);
+  el('path',{class:'grow',d:shapeD('Star',0,0,17),fill:'#ffd93d',stroke:'#fff','stroke-width':4,'stroke-linejoin':'round'},g);
+  chime([NOTES[dot.tune++%NOTES.length]]);
+ }
 }
 const inkColor=()=>ink==='White'?INKS['Blue']:INKS[ink];
 let hintTimer;
@@ -583,24 +668,24 @@ function dotStart(x,y){
  if(!dot||dot.done)return;
  dot.d=`M${x} ${y}`;dot.x=x;dot.y=y;
  dot.path=stroke(dot.d+'h.1',inkColor(),11);dot.lineG.appendChild(dot.path);
- dotCheck(x,y);
+ dotCheck(x,y);walkTo(x,y);dot.walker.firstChild.classList.add('go');
 }
 function dotMove(x,y){
  if(!dot||dot.done||!dot.path)return;
  dot.d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;dot.path.setAttribute('d',dot.d);
  const n=Math.ceil(Math.hypot(x-dot.x,y-dot.y)/8)||1,ox=dot.x,oy=dot.y;
  for(let i=1;i<=n&&!dot.done;i++)dotCheck(ox+(x-ox)*i/n,oy+(y-oy)*i/n);
- dot.x=x;dot.y=y;
+ dot.x=x;dot.y=y;if(!dot.done)walkTo(x,y);
 }
 // A side is drawn when the line runs from dot to dot: no large gap anywhere, including at the ends
 function sideDrawn(e){
  let gap=0,max=0,hit=0;
  for(const p of e.pts){if(p[2]){hit++;gap=0}else max=Math.max(max,++gap)}
  const [a,b]=[e.pts[0],e.pts[e.pts.length-1]],len=Math.hypot(a[0]-b[0],a[1]-b[1]),step=len/(e.pts.length-1);
- return hit>=e.pts.length*.7&&max*step<=Math.max(step*1.5,Math.min(dot.slack,len*.28));
+ return hit>=e.pts.length*(len<110?.5:.7)&&max*step<=Math.max(step*1.5,Math.min(Math.max(24,dot.slack),Math.max(24,len*.28)));
 }
 function dotCheck(x,y){
- let near=1e9;
+ let near=1e9;lightDots(x,y);
  // Only the side closest to the finger counts, so a side cannot be skipped by drawing its neighbors
  const gaps=dot.edges.map(e=>Math.min(...e.pts.map(p=>Math.hypot(p[0]-x,p[1]-y))));near=Math.min(...gaps);
  const second=[...gaps].sort((a,b)=>a-b)[1];
@@ -609,20 +694,23 @@ function dotCheck(x,y){
   const k=e.pts.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)===gaps[i]),s=1;
   e.pts.forEach((p,j)=>{if(Math.abs(j-k)<=s)p[2]=true})});
  if(near>dot.reach*1.5)guideHint(true);else if(dot.hint.style.display!=='none')guideHint(false);
- for(const e of dot.edges)if(!e.done&&sideDrawn(e)){e.done=true;chime([523])}
- if(dot.edges.every(e=>e.done))finishDots(inkColor());
+ for(const e of dot.edges)if(!e.done&&sideDrawn(e))e.done=true
+ if(dot.edges.every(e=>e.done))finishDots();
 }
-function finishDots(col){
- dot.done=true;clearTimeout(hintTimer);
- const g=el('g',{},dot.art),inner=el('g',{},g);
- el('path',{d:line(dot.pts)+'Z',fill:/^#/.test(col)?soft(col,.6):'#fff3b8',stroke:col,'stroke-width':11,'stroke-linejoin':'round'},inner);
- const cy=H/2+(dot.name==='Triangle'?25:0);
- el('g',{transform:`translate(${W/2} ${cy}) scale(1.4)`},inner).innerHTML=face(-6,13);
+function finishDots(){
+ const {p,R,cy,src,size}=dot;dot.done=true;clearTimeout(hintTimer);
  for(const e of [dot.guide,dot.hint,dot.lineG,dot.marks])e.style.display='none';
- const title=`It’s a ${dot.name.toLowerCase()}!`,about=ABOUT[dot.name]+'.';
- const box=document.getElementById('desc');
- box.innerHTML=`<b>${title}</b><span>${about}</span>`;box.style.top=S.getBoundingClientRect().top+14+'px';box.hidden=false;
- dance(g);party(W/2,H/2);cheer(true,`${title} ${about} Well done!`);msg.textContent='All done!';
+ // The outline comes alive as a real picture
+ const stage=el('g',{transform:`translate(${W/2} ${cy}) scale(${R/100})`},dot.art),born=el('g',{class:'born'},stage),alive=el('g',{class:p.move},born);
+ alive.innerHTML=(p.under?p.under(src):'')+`<path d="${line(p.pts.map(([a,b])=>[a*100,b*100]))}Z" fill="${p.fill}" stroke="${p.edge}" stroke-width="${900/R}" stroke-linejoin="round"/>`+p.art(src);
+ // The friend cheers next to it, unless it is already riding inside
+ if(!p.inside){
+  const g=el('g',{transform:`translate(${Math.min(W-size*.6,W/2+R*.85)} ${Math.min(H-8,cy+R+size*.75)})`},dot.art);
+  el('image',{href:src,x:-size/2,y:-size*.95,width:size,height:size},el('g',{class:'step go'},g));
+ }
+ const title=`It’s ${/^[aeiou]/i.test(dot.name)?'an':'a'} ${dot.name.toLowerCase()}!`,box=document.getElementById('desc');
+ box.innerHTML=`<b>${title}</b><span>${p.say}</span>`;box.style.top=S.getBoundingClientRect().top+14+'px';box.hidden=false;
+ party(W/2,cy);cheer(true,`${title} ${p.say}`);msg.textContent='All done!';
 }
 function coloring(){
  const w=W-sideW(),k=Math.min(w*.86,H*.8)/104,y=H/2+2*k;
@@ -806,7 +894,7 @@ function erase(x,y){
 const reach=()=>Math.max(52,Math.min(80,Math.min(W,H)*.13));
 function nearest(l,x,y,a=0,b=l.pts.length-1,from=-1){
  let best=a,min=1e9;
- for(let k=Math.max(0,a);k<=Math.min(b,l.pts.length-1);k++){const d=Math.hypot(l.pts[k][0]-x,l.pts[k][1]-y)+(from<0?0:Math.abs(k-from)*.8);if(d<min){min=d;best=k}}
+ for(let k=Math.max(0,a);k<=Math.min(b,l.pts.length-1);k++){const d=Math.hypot(l.pts[k][0]-x,l.pts[k][1]-y)+(from<0?0:Math.abs(k-from)*.6);if(d<min){min=d;best=k}}
  return [best,Math.hypot(l.pts[best][0]-x,l.pts[best][1]-y)];
 }
 function pickLane(x,y){
@@ -816,18 +904,34 @@ function pickLane(x,y){
  return lane;
 }
 function follow(l,x,y){
- const R=reach(),[k,d]=nearest(l,x,y,l.at-20,l.at+20,l.at);
- if(d>R*1.6)return false;
+ const R=reach();let [k,d]=nearest(l,x,y,l.at-20,l.at+20,l.at);
+ // If the finger cut a corner, let the circle catch up instead of waiting behind
+ if(d>R*.7){const [k2,d2]=nearest(l,x,y);if(d2<d*.6){k=k2;d=d2}}
+ if(d>R*2.2)return false;
  l.at=k;
  // The circle stays under the finger (but holds near the path if the finger goes too far)
  const [px,py]=l.pts[k],s=Math.min(1,R*.8/(d||1));
  l.start.setAttribute('cx',px+(x-px)*s);l.start.setAttribute('cy',py+(y-py)*s);
  l.pts.forEach((p,i)=>{if(!l.seen[i]&&Math.hypot(p[0]-x,p[1]-y)<R){l.seen[i]=1;l.count++}});
- const part=l.count/l.pts.length,[ex,ey]=l.pts[l.pts.length-1];
- if(part>=.7||(part>=.5&&Math.hypot(ex-x,ey-y)<R)){l.done=true;l.start.remove();arrive(l)}
+ // Done when the circle arrives at the friend. Drawing it backwards counts too
+ const part=l.count/l.pts.length,by=p=>Math.hypot(p[0]-x,p[1]-y)<R;
+ const [ex,ey]=l.pts[l.pts.length-1],there=Math.hypot(ex-x,ey-y)<R*1.25||Math.hypot(ex+l.size*.7-x,ey-y)<l.size*.7;if(there)l.end=true;
+ if((there&&part>=.45)||(by(l.pts[0])&&l.end&&part>=.6)){l.done=true;l.start.remove();arrive(l)}
  return true;
 }
 
+// If a pair is not found within 5 seconds, glowing lines show who belongs together, one color per pair
+let pairG,pairTimer;
+function helpPairs(){
+ clearTimeout(pairTimer);if(pairG)pairG.innerHTML='';
+ pairTimer=setTimeout(()=>{
+  if(mode!=='trace'||cat!==5||!home.hidden)return;
+  for(const a of links)if(!a.side&&!a.done){
+   const b=links.find(p=>p.side&&p.id===a.id),m=(a.x+b.x)/2,d=`M${a.x} ${a.y}C${m} ${a.y} ${m} ${b.y} ${b.x} ${b.y}`,g=el('g',{class:'glow'},pairG);
+   g.append(stroke(d,'#fff',20,{opacity:.6}),stroke(d,CC[a.id],9,{'stroke-dasharray':'.1 17'}));
+  }
+ },5000);
+}
 // Find the pairs: near the picture or dot counts as the closest friend
 function nearLink(x,y,side){
  let best,min=1e9;
@@ -865,7 +969,7 @@ S.addEventListener('pointerdown',e=>{
  const parts=TOOLS[tool].map(([w,o,dash,col])=>stroke('',col||INKS[ink],w*thick,dash?{opacity:o,'stroke-dasharray':dash.split(' ').map(n=>n*thick).join(' ')}:{opacity:o}));
  parts.forEach(p=>g.appendChild(p));
  if(stamp)parts[0].setAttribute('fill',INKS[ink]);
- active={id:e.pointerId,parts,spray,stamp:stamp&&tool,mirror:tool==='Mirror',md:`M${W-x} ${y}`,x,y,d:spray||stamp?'':`M${x} ${y}`,from:nearLink(x,y)};
+ active={id:e.pointerId,parts,spray,stamp:stamp&&tool,mirror:tool==='Mirror',md:`M${W-sideW()-x} ${y}`,x,y,d:spray||stamp?'':`M${x} ${y}`,from:nearLink(x,y)};
  draw(x,y);
  try{S.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -885,7 +989,7 @@ function draw(x,y){
  if(a.shape){const r=Math.hypot(x-a.x,y-a.y);if(r>15)a.p.setAttribute('d',shapeD(a.shape,a.x,a.y,r));return}
  if(a.spray)for(let i=0;i<9;i++){const r=26*thick*Math.sqrt(Math.random()),t=Math.random()*7;a.d+=`M${(x+r*Math.cos(t)).toFixed(1)} ${(y+r*Math.sin(t)).toFixed(1)}h.1`}
  else if(a.stamp)stampAt(a,x,y);
- else{a.d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;if(a.mirror)a.md+=`L${(W-x).toFixed(1)} ${y.toFixed(1)}`}
+ else{a.d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;if(a.mirror)a.md+=`L${(W-sideW()-x).toFixed(1)} ${y.toFixed(1)}`}
  a.parts.forEach(p=>p.setAttribute('d',a.mirror?a.d+a.md:a.d));
  const n=Math.ceil(Math.hypot(x-a.x,y-a.y)/8)||1,ox=a.x,oy=a.y;
  if(lanes.length)for(let i=1;i<=n;i++){
@@ -902,14 +1006,14 @@ S.addEventListener('pointermove',e=>{
  }
 if(active&&e.pointerId===active.id)draw(...pos(e))});
 function end(e){
- if(e.pointerId===dragging){dragging=null;if(dot){dot.path=null;if(!dot.done)guideHint(true)}}
+ if(e.pointerId===dragging){dragging=null;if(dot){dot.path=null;dot.walker.firstChild.classList.remove('go');if(!dot.done)guideHint(true)}}
  if(!active||e.pointerId!==active.id)return;
  if(active.part&&!active.moved&&e.type==='pointerup')active.part.setAttribute('fill','#fff');
  rest(active.lane);
  const f=active.from;
  if(f&&e.type==='pointerup'){
   const [x,y]=pos(e),to=nearLink(x,y,1-f.side);
-  if(to&&to.id===f.id){f.done=to.done=true;dance(f.g,to.g);party((f.x+to.x)/2,(f.y+to.y)/2);cheer(links.every(p=>p.done))}
+  if(to&&to.id===f.id){f.done=to.done=true;helpPairs();dance(f.g,to.g);party((f.x+to.x)/2,(f.y+to.y)/2);cheer(links.every(p=>p.done))}
   else if(to)msg.textContent='Let’s look for the matching friend!';
  }
  active=null;
@@ -931,16 +1035,17 @@ function start(m){
  else btn('Marker').click();
  document.getElementById('tools').hidden=document.getElementById('sizes').hidden=false;
  if(m!=='draw')pickShape(null);
- // Only Coloring keeps the colors open on the right
- $('side').hidden=m!=='color';(m==='color'?$('side'):pop).appendChild($('colors'));$('spectrum').hidden=true;
+ // Coloring and Free Drawing keep the colors open on the right
+ const open=m==='color'||m==='draw';
+ $('side').hidden=!open;(open?$('side'):pop).appendChild($('colors'));$('spectrum').hidden=true;
  dockFor(m);
  build();
 }
 CATS.forEach((n,i)=>{
- const b=document.createElement('button'),f=i<5&&LEVELS[i][[2,8,12,12,14][i]];
+ const b=document.createElement('button'),f=i<5&&LEVELS[i][[3,9,13,13,16][i]];
  const shape=f?`<path stroke="${['#e8958a','#7fb2d9','#8fbf6e','#c3a0dc','#efb95f'][i]}" d="${line(Array.from({length:121},(_,k)=>{const [x,y]=f(k/120);return [14+x*92,32+y*22]}))}"/>`
   :'<path stroke="#e99ac0" d="M24 18L96 46M24 46L96 18"/><path stroke="#7fb2d9" stroke-width="14" d="M16 18h.1M16 46h.1M104 18h.1M104 46h.1"/>';
- b.innerHTML=`<svg viewBox="0 0 120 64" aria-hidden="true">${shape}</svg>${i<5?`<i>${i+1}</i>`:''}`;
+ b.innerHTML=`<svg viewBox="0 0 120 64" aria-hidden="true">${shape}</svg>`;
  b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i===cat);
  b.onclick=()=>{setLevel(i);shuffle();build()};cats.appendChild(b);
 });
@@ -1073,13 +1178,21 @@ TALES.forEach(([n,art],i)=>{const b=document.createElement('button');b.setAttrib
 pop.addEventListener('click',e=>{if(e.target.closest('button')){faces();pop.hidden=true}});
 S.addEventListener('pointerdown',()=>{pop.hidden=true;$('spectrum').hidden=true});
 function dockFor(m){
- $('dColor').hidden=m==='color';$('dShape').hidden=m!=='draw';$('dPic').hidden=m!=='color';$('next').hidden=m!=='trace'&&m!=='dots';$('dPhoto').hidden=m==='trace'||m==='dots';
+ $('dColor').hidden=m==='color'||m==='draw';$('dShape').hidden=m!=='draw';$('dPic').hidden=m!=='color';$('next').hidden=m!=='trace'&&m!=='dots';$('dPhoto').hidden=m==='trace'||m==='dots';
  $('dTool').hidden=$('dSize').hidden=m==='dots';
  pop.hidden=true;faces();
 }
 $('back').addEventListener('click',()=>pop.hidden=true);
 faces();
-new ResizeObserver(()=>build()).observe(S);
+// When the screen turns or the browser bar folds away, keep what the child has made; otherwise lay the page out again
+function resized(){
+ const r=S.getBoundingClientRect();if(!r.width||(Math.abs(r.width-W)<=1&&Math.abs(r.height-H)<=1))return;
+ const made=(mode==='draw'||mode==='color')&&(paint.childNodes.length||fills.childNodes.length||[...S.querySelectorAll('[data-paint]')].some(p=>p.getAttribute('fill')!=='#fff'));
+ if(!made&&!(mode==='dots'&&dot&&dot.done)){build();return}
+ W=r.width;H=r.height;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const page=$('page');if(page){page.setAttribute('width',W);page.setAttribute('height',H)}
+}
+new ResizeObserver(resized).observe(S);
 </script>
 </body>
 </html>
