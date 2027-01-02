@@ -214,16 +214,17 @@ footer svg{width:30px;height:30px;display:block;margin:auto;fill:none;stroke:cur
 #cats svg{height:38px}
 #home #snd,#home #bgm{display:grid;place-items:center;background:#fff;border:4px solid #fff;text-decoration:none}#home #snd svg,#home #bgm svg{width:42px;height:42px;stroke-width:initial;pointer-events:none}
 #home #bgm[aria-pressed="false"]{text-decoration:none;opacity:1}#bgm[aria-pressed="true"] .off{display:none}
-/* Friends breathe and sway slowly, and now and then they smile with their eyes */
-.groove{transform-box:fill-box;transform-origin:50% 100%;animation:sway calc(var(--beat,.56s)*9) ease-in-out infinite}
-.g1,.g3,.g5{animation-name:breathe;animation-duration:calc(var(--beat,.56s)*7)}.g2,.g3{animation-delay:-2s}.g4,.g5{animation-delay:-3.4s}
-.wait .groove{animation:sway calc(var(--beat,.56s)*6) ease-in-out infinite}.glad .groove{animation:breathe calc(var(--beat,.56s)*5) ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) scale(1.01,.99)}}
-@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:translateY(-3px) scale(1.025,1.04)}}
+/* Friends lean from side to side with a soft bounce on every step, in time with the song, and now and then they smile.
+   Leaning and bouncing are separate movements, so they flow into each other without stops */
+.groove{--b:var(--beat,.56s);--lean:7deg;--up:-6px;transform-box:fill-box;transform-origin:50% 100%;animation:lean calc(var(--b)*3) ease-in-out infinite alternate,bounce calc(var(--b)*1.5) ease-in-out infinite alternate}
+.g1{--lean:5deg;--up:-8px}.g2{--lean:-7deg}.g3{--lean:-5deg;--up:-8px}.g4{--lean:8deg;--up:-5px}.g5{--lean:-8deg;--up:-5px}
+.wait .groove{--up:-9px;animation-duration:calc(var(--b)*2),var(--b)}.glad .groove{--up:-10px;animation-duration:calc(var(--b)*2),var(--b)}
+@keyframes lean{from{rotate:calc(var(--lean)*-1);translate:-2px 0}to{rotate:var(--lean);translate:2px 0}}
+@keyframes bounce{from{transform:scale(1.03,.97)}to{transform:translateY(var(--up)) scale(.985,1.03)}}
 .smile{opacity:0;animation:smile 7s linear infinite}.g1 .smile,.g4 .smile{animation-delay:-2.3s}.g2 .smile,.g5 .smile{animation-delay:-4.6s}
 .wait .smile,.glad .smile,.happy .smile{opacity:1;animation:none}
 @keyframes smile{0%,54%{opacity:0}56%,82%{opacity:1}84%,92%{opacity:0}92.5%,94.500%{opacity:1}95%,100%{opacity:0}}
-.hug{transform-box:fill-box;transform-origin:50% 100%;animation:hug 1.5s ease-in-out 2}@keyframes hug{25%{transform:translateY(-4px) rotate(-5deg)}75%{transform:translateY(-4px) rotate(5deg)}}
+.hug{transform-box:fill-box;transform-origin:50% 100%;animation:hug 1.5s ease-in-out 2}@keyframes hug{25%{transform:translateY(-7px) rotate(-7deg)}75%{transform:translateY(-7px) rotate(7deg)}}
 @media (prefers-reduced-motion:reduce){.groove,.smile,.hug{animation:none}}
 /* ---- The look: a warm storybook page, one round hill, cream bars with soft tiles, words in a speech bubble ---- */
 @font-face{font-family:NSR;src:url(NanumSquareRoundEB.woff2) format("woff2");font-display:swap}
@@ -332,7 +333,7 @@ button{border-color:var(--cream);background:var(--cream);box-shadow:var(--soft)}
 <button id="dPower" aria-label="진하기"></button>
 <button id="dShape" aria-label="도형"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"/><rect x="14" y="14" width="14" height="14" rx="3"/></svg></button>
 <button id="dStamp" aria-label="스티커"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M28 16A12 12 0 1 0 16 28zM28 16q-12 0-12 12"/><path d="M11 13h.1M19 13h.1" stroke-width="4"/></svg></button>
-<button id="again" aria-label="다시 하기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-4-8M23 2v7h-7"/></svg></button>
+<button id="again" aria-label="처음부터 다시"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M26 16a10 10 0 1 1-4-8M23 2v7h-7"/></svg></button>
 <button id="next" aria-label="다음"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 5l11 11-11 11"/></svg></button>
 <button id="dPhoto" aria-label="내 사진"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M3 10h6l3-4h8l3 4h6v16H3z"/><circle cx="16" cy="18" r="5"/></svg></button>
 <button id="prev" aria-label="이전"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 5L9 16l11 11"/></svg></button>
@@ -385,13 +386,14 @@ const THEMES=[
  ['#fbebcd','#dcc885','#c9ac62','autumn'],
  ['#eef1ea','#fbfaf2','#b9cdb0','winter']
 ];
-let season=2;
+let season=Math.random()*4|0,pairs=[1,2,0];
 function shuffle(){
  // Deal patterns like cards so none repeats until all have been used
  if(deck.length<3)deck=mix([...Array(26).keys()]);
  order=deck.splice(0,3);flips=[0,1,2].map(()=>Math.random()<.5?-1:1);
  // Changes in order: spring → summer → autumn → winter
  season=(season+1)%4;theme=THEMES[season];
+ pairs=[[1,2,0],[2,0,1]][Math.random()*2|0];
  cast=mix([...Array(8).keys()]);CC=mix(['#ff6f5e','#45acf5','#5cc24b','#b57bea','#ffa62b','#ff7fb5']);
 }
 shuffle();
@@ -570,10 +572,9 @@ function build(){
   }
  }else{
   msg.textContent='똑같은 친구끼리 이어요';
-  const order=[[1,2,0],[2,0,1]][Math.random()*2|0];
   pairG=el('g',{'pointer-events':'none'});helpPairs();
   for(let side=0;side<2;side++)for(let i=0;i<3;i++){
-   const id=side?order[i]:i,x=side?W-size*.55-8:size*.55+8,y=y0(i);
+   const id=side?pairs[i]:i,x=side?W-size*.55-8:size*.55+8,y=y0(i);
    groove=(id*2+1)%6;const g=friend(cast[id],CC[id],x,y,size);
    const p={x:side?x-size*.65:x+size*.65,y,cx:x,size,id,side,g,done:false};
    el('circle',{cx:p.x,cy:p.y,r:14,fill:CC[id],stroke:'#fff','stroke-width':4});
@@ -1529,7 +1530,7 @@ const DOCK={
  dStamp:`<g ${O}><path d="M43 24A19 19 0 1 0 24 43z" fill="#ffdd22"/><path d="M43 24L24 43q-1-9 4-13 5-5 15-6z" fill="#fff8d5"/></g><circle cx="17" cy="19" r="2.500" fill="#3a1c12"/><circle cx="29" cy="19" r="2.500" fill="#3a1c12"/><path d="M17 27q3 4 7 3" fill="none" stroke="#4a2618" stroke-width="2.500" stroke-linecap="round"/>`,
  dPhoto:`<g ${O}><path d="M16 14l3-5q1-2 3-2h6q2 0 3 2l3 5h6q4 0 4 4v18q0 4-4 4H8q-4 0-4-4V18q0-4 4-4z" fill="#d0a6ff"/><circle cx="25" cy="27" r="10" fill="#fff"/><circle cx="25" cy="27" r="6" fill="#85d3ff"/><circle cx="10" cy="20" r="2" fill="#ffdd22"/></g>`
 };
-for(const [k,v] of Object.entries({back:'홈',dTool:'도구',dColor:'색',dSize:'굵기',dPower:'진하기',dShape:'도형',dStamp:'스티커',again:'다시',next:'다음',dPhoto:'사진',prev:'이전'}))$(k).dataset.l=v;
+for(const [k,v] of Object.entries({back:'홈',dTool:'도구',dColor:'색',dSize:'굵기',dPower:'진하기',dShape:'도형',dStamp:'스티커',again:'처음부터',next:'새 길',dPhoto:'사진',prev:'이전'}))$(k).dataset.l=v;
 for(const k in DOCK)$(k).innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true">${DOCK[k]}</svg>`;
 $('bgm').innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><g ${O}><path d="M17 11q0-3 3-4l16-3q3 0 3 3v23h-5V15l-12 2v19h-5z" fill="#d0a6ff"/><ellipse cx="15" cy="36" rx="8" ry="6.500" fill="#ff79a1"/><ellipse cx="32" cy="31" rx="8" ry="6.500" fill="#85d3ff"/></g><path class="off" d="M7 7l34 34" stroke="#f04e44" stroke-width="5" stroke-linecap="round"/></svg>`;
 $('snd').innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 20q0-3 3-3h7L25 8q3-2 3 1v30q0 3-3 1l-10-9H8q-3 0-3-3z" fill="#ffd353" ${O}/><path class="on" d="M34 17q6 7 0 14M39 11q11 13 0 26" fill="none" stroke="#41c0fe" stroke-width="4" stroke-linecap="round"/><path class="off" d="M34 18l10 12M44 18L34 30" stroke="#f04e44" stroke-width="4.500" stroke-linecap="round"/></svg>`;
@@ -1773,15 +1774,28 @@ function end(e){
  active=null;checkColored();
 }
 S.addEventListener('pointerup',end);S.addEventListener('pointercancel',end);
-document.getElementById('again').onclick=()=>{shuffle();build()};
+// Again: the same page from the start. Next: a new one
+document.getElementById('again').onclick=()=>{$('cheer').innerHTML='';hush();build()};
 document.getElementById('prev').onclick=()=>step(-1);
 document.getElementById('next').onclick=()=>step(1);
-function step(d){if(mode==='dots')dotPic=(dotPic+d+DOTS.length)%DOTS.length;shuffle();build()}
+function step(d){$('cheer').innerHTML='';hush();if(mode==='dots')dotPic=(dotPic+d+DOTS.length)%DOTS.length;shuffle();build()}
 document.getElementById('back').onclick=()=>{stopShow();clearTimeout(wakeT);hideWords();clearTimeout(nextTimer);document.getElementById('cheer').innerHTML='';hush();photo=null;cats.hidden=true;home.hidden=false};
 const cats=document.getElementById('cats');
+// Every visit opens with something else; what came lately is remembered on this device, so it does not come again soon
+const lately={};
+function surprise(key,n,keep){
+ let last=lately[key];if(!last)try{last=JSON.parse(localStorage.getItem('lately-'+key))}catch(_){}
+ if(!Array.isArray(last))last=[];
+ const fresh=[...Array(n).keys()].filter(i=>!last.includes(i)),i=mix(fresh.length?fresh:[...Array(n).keys()])[0];
+ lately[key]=[i,...last.filter(k=>k!==i)].slice(0,keep);try{localStorage.setItem('lately-'+key,JSON.stringify(lately[key]))}catch(_){}
+ return i;
+}
 function start(m){
  mode=m;home.hidden=true;cats.hidden=m!=='trace';
- shuffle();if(m==='color')pic=(pic+1)%PAGES.length; // a new page each visit, easy ones first
+ if(m==='trace')setLevel(surprise('trace',3,1)); // one of the first three levels; the harder ones follow or are chosen at the top
+ if(m==='dots')dotPic=surprise('dots',DOTS.length,30);
+ if(m==='color')pic=surprise('color',PAGES.length,30);
+ shuffle();
  const btn=n=>document.querySelector(`#tools [data-k="${n}"]`);
  btn('Paint bucket').hidden=btn('Eraser').hidden=m==='trace';
  if(m==='color')btn('Paintbrush').click();
@@ -1930,6 +1944,8 @@ for(const [n,icon,fn] of [['사진 고르기',`<g ${O}><rect x="5" y="9" width="
 pop.addEventListener('click',e=>{if(e.target.closest('button')){faces();pop.hidden=true}});
 S.addEventListener('pointerdown',()=>{pop.hidden=true;$('spectrum').hidden=true});
 function dockFor(m){
+ $('again').dataset.l=m==='dots'||m==='trace'?'처음부터':'다시';
+ $('next').dataset.l=m==='dots'?'새 그림':'새 길';$('next').setAttribute('aria-label',$('next').dataset.l);
  $('dColor').hidden=m==='color'||m==='draw';$('dShape').hidden=$('dStamp').hidden=m!=='draw';$('play').hidden=m!=='draw'&&m!=='color';$('picker').hidden=m!=='dots'&&m!=='color';$('stage').className=m==='dots'||m==='color'?m==='color'?'pick sheet paper':'pick':m==='draw'?'paper':'';$('next').hidden=m!=='trace'&&m!=='dots';$('dPhoto').hidden=m==='trace'||m==='dots';
  $('dTool').hidden=$('dSize').hidden=m==='dots';
  $('dock').classList.toggle('many',[...document.querySelectorAll('#dock footer button')].filter(b=>!b.hidden&&b.id!=='prev').length>6);
